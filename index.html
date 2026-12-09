@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LoadstringGenerator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
+
+  <header class="barra-arriba">
+    <div class="marca">
+      <span class="texto-blanco">loadstring</span><span class="texto-azul">Generator</span>
+    </div>
+    <div class="acciones-arriba">
+      <span id="insigniaPro" class="chip-pro" hidden>PRO</span>
+      <button id="btnArriba" class="btn-azul btn-chico" type="button">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span>Generar loadstring</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="centro">
+    <div class="tarjeta">
+      <nav class="pestanas">
+        <button id="tabGenerar" class="pestana activa" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>Generar Link</span>
+        </button>
+        <button id="tabGuardar" class="pestana" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Guardar Código</span>
+        </button>
+        <button id="tabOfuscar" class="pestana" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>Ofuscar</span>
+        </button>
+        <button id="tabPro" class="pestana" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+          </svg>
+          <span>Plan Pro</span>
+        </button>
+      </nav>
+
+      <div class="cuerpo">
+        <section id="panelGenerar" class="seccion">
+          <div class="encabezado-sec">
+            <h1 class="titulo-sec">Generar Loadstring</h1>
+            <p class="sub-sec">Pega un enlace raw para convertirlo en un comando listo para ejecutar.</p>
+          </div>
+          <label class="etiqueta" for="cajaLink">Enlace del script</label>
+          <input
+            type="url"
+            id="cajaLink"
+            class="campo"
+            placeholder="https://..."
+            autocomplete="off"
+          >
+          <button id="btnGenerar" class="btn-azul" type="button">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span>Generar loadstring</span>
+          </button>
+          <div class="caja-resultado">
+            <code id="textoResultado" class="codigo-salida">Aquí aparecerá tu loadstring generado...</code>
+            <div class="fila-botones">
+              <button id="btnGuardarLink" class="btn-gris" type="button" hidden>
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                  <polyline points="17 21 17 13 7 13 7 21"/>
+                  <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                <span>Guardar</span>
+              </button>
+              <button id="btnCopiarLink" class="btn-azul btn-mini" type="button" hidden>
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copiar</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div id="bloqueLogin" class="caja-login" hidden>
+          <div class="candado-circulo">
+            <svg class="icono-grande" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h2 class="titulo-sec">Inicia sesión para continuar</h2>
+          <p class="sub-sec">Necesitas una cuenta de Google para sincronizar scripts en la nube, ofuscar código y activar el Plan Pro.</p>
+          <button id="btnGoogle" class="btn-google" type="button">
+            <svg class="logo-google" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Iniciar sesión con Google</span>
+          </button>
+          <p class="texto-legal-mini">Al continuar aceptas los <button class="link-texto" type="button" data-modal="terms">Términos de Uso</button> y la <button class="link-texto" type="button" data-modal="privacy">Política de Privacidad</button>.</p>
+          <p id="errorLogin" class="aviso" hidden></p>
+        </div>
+
+        <div id="barraUsuario" class="barra-usuario" hidden>
+          <div class="info-usuario">
+            <img id="fotoUsuario" class="avatar" alt="Perfil" referrerpolicy="no-referrer">
+            <div class="datos-usuario">
+              <div class="fila-nombre">
+                <span id="nombreUsuario" class="nombre-u"></span>
+                <span id="estadoPlanMini" class="etiqueta-plan">Gratis</span>
+              </div>
+              <span id="correoUsuario" class="correo-u"></span>
+            </div>
+          </div>
+          <button id="btnSalir" class="btn-gris" type="button">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Salir</span>
+          </button>
+        </div>
+
+        <section id="panelGuardar" class="seccion" hidden>
+          <div class="encabezado-sec">
+            <h2 id="tituloFormGuardar" class="titulo-sec">Almacenar Código en la Nube</h2>
+            <p class="sub-sec">Tus scripts se sincronizan en cualquier dispositivo con tu cuenta de Google.</p>
+          </div>
+
+          <div id="bannerEdicion" class="banner-edicion" hidden>
+            <span id="textoEditando">Editando enlace existente</span>
+            <button id="btnCancelarEdicion" class="btn-gris" type="button">Cancelar</button>
+          </div>
+
+          <label class="etiqueta" for="cajaNombre">Nombre del script</label>
+          <input
+            type="text"
+            id="cajaNombre"
+            class="campo"
+            placeholder="Ej: MiScriptV1"
+            autocomplete="off"
+          >
+
+          <div id="grupoAlias" class="grupo-campo">
+            <div class="etiqueta-fila">
+              <label class="etiqueta" for="cajaAlias">Enlace personalizado (/raw/tu-nombre)</label>
+              <span class="chip-pro-chico">PRO</span>
+            </div>
+            <input
+              type="text"
+              id="cajaAlias"
+              class="campo"
+              placeholder="mi-script-vip (opcional)"
+              autocomplete="off"
+            >
+          </div>
+
+          <label class="etiqueta" for="cajaCodigo">Código Lua / Luau</label>
+          <textarea
+            id="cajaCodigo"
+            class="campo area-codigo"
+            placeholder="Pega tu código aquí..."
+          ></textarea>
+
+          <label class="caja-check">
+            <input type="checkbox" id="checkAntiNav">
+            <span class="texto-check">Protección anti-navegador (bloquea Chrome/Edge en /raw/)</span>
+            <span class="chip-pro-chico">PRO</span>
+          </label>
+
+          <button id="btnSubir" class="btn-azul" type="button">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Guardar código y crear link</span>
+          </button>
+          <p id="avisoGuardar" class="aviso" hidden></p>
+
+          <div class="cabeza-lista">
+            <span class="titulo-lista">Tus códigos</span>
+            <span id="totalScripts" class="contador">0</span>
+          </div>
+
+          <div class="caja-buscador">
+            <svg class="icono icono-buscar" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="cajaBuscar"
+              class="campo campo-buscar"
+              placeholder="Buscar por nombre o link..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div id="listaScripts" class="lista-scripts"></div>
+        </section>
+
+        <section id="panelOfuscar" class="seccion" hidden>
+          <div class="encabezado-sec">
+            <h2 class="titulo-sec">Ofuscar Código</h2>
+            <p class="sub-sec">Elige el nivel de protección; el script resultante se ejecuta igual que el original.</p>
+          </div>
+
+          <label class="etiqueta" for="selectNivel">Nivel de ofuscación</label>
+          <select id="selectNivel" class="campo">
+            <option value="1">Nivel 1 - Rápido (Gratis)</option>
+            <option value="2">Nivel 2 - Doble capa + señuelos (Pro)</option>
+            <option value="3">Nivel 3 - Multinivel + expiración por fecha (Pro)</option>
+          </select>
+
+          <div id="grupoFecha" class="grupo-campo" hidden>
+            <label class="etiqueta" for="cajaFecha">Fecha límite del script</label>
+            <input type="date" id="cajaFecha" class="campo">
+          </div>
+
+          <label class="etiqueta" for="cajaOriginal">Código original</label>
+          <textarea
+            id="cajaOriginal"
+            class="campo area-codigo"
+            placeholder="print('Hola desde Roblox')"
+          ></textarea>
+
+          <button id="btnOfuscar" class="btn-azul" type="button">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Ofuscar código</span>
+          </button>
+          <p id="avisoOfuscar" class="aviso" hidden></p>
+
+          <div class="caja-resultado">
+            <code id="textoOfuscado" class="codigo-salida">Aquí aparecerá tu código ofuscado...</code>
+            <div class="fila-botones">
+              <button id="btnBajarOfuscado" class="btn-gris" type="button" hidden>
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>.lua</span>
+              </button>
+              <button id="btnEnviarGuardar" class="btn-gris" type="button" hidden>
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Crear link raw</span>
+              </button>
+              <button id="btnCopiarOfuscado" class="btn-azul btn-mini" type="button" hidden>
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copiar</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelPro" class="seccion" hidden>
+          <div class="encabezado-sec">
+            <h2 class="titulo-sec">Plan Pro (24 Horas Gratis)</h2>
+            <p class="sub-sec">Completa un enlace rápido en Linkvertise / LootLabs para desbloquear todas las funciones Pro por 24 horas.</p>
+          </div>
+
+          <div class="caja-estado-pro">
+            <div class="estado-pro-info">
+              <span class="estado-label">Estado actual</span>
+              <strong id="textoEstadoPro" class="estado-valor">Plan Gratis</strong>
+            </div>
+            <button id="btnActivarPro" class="btn-azul" type="button">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+              </svg>
+              <span>Desbloquear Pro 24h</span>
+            </button>
+          </div>
+
+          <p id="avisoPro" class="aviso" hidden></p>
+
+          <div class="tabla-wrap">
+            <table class="tabla-pro">
+              <thead>
+                <tr>
+                  <th>Función</th>
+                  <th>Gratis</th>
+                  <th>Pro 24h</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scripts en la nube</td>
+                  <td>Hasta 10</td>
+                  <td class="celda-pro">Ilimitados</td>
+                </tr>
+                <tr>
+                  <td>Tamaño máximo</td>
+                  <td>100 KB</td>
+                  <td class="celda-pro">2 MB</td>
+                </tr>
+                <tr>
+                  <td>Editar sin cambiar link</td>
+                  <td>No</td>
+                  <td class="celda-pro">Sí</td>
+                </tr>
+                <tr>
+                  <td>Link personalizado /raw/</td>
+                  <td>No</td>
+                  <td class="celda-pro">Sí</td>
+                </tr>
+                <tr>
+                  <td>Protección anti-navegador</td>
+                  <td>No</td>
+                  <td class="celda-pro">Sí</td>
+                </tr>
+                <tr>
+                  <td>Estadísticas de ejecuciones</td>
+                  <td>No</td>
+                  <td class="celda-pro">Sí</td>
+                </tr>
+                <tr>
+                  <td>Ofuscador Nivel 2 y 3</td>
+                  <td>Solo Nivel 1</td>
+                  <td class="celda-pro">Todos + Expiración</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="links-pie">
+      <button class="link-pie" type="button" data-modal="privacy">Política de Privacidad</button>
+      <span class="punto">•</span>
+      <button class="link-pie" type="button" data-modal="terms">Términos de Uso</button>
+      <span class="punto">•</span>
+      <button class="link-pie" type="button" data-modal="abuse">Reportar Abuso / DMCA</button>
+    </div>
+    <p class="nota-pie">LoadstringGenerator es una herramienta independiente para alojar, formatear y ofuscar scripts Lua/Luau. No está afiliada, asociada ni respaldada por Roblox Corporation.</p>
+  </footer>
+
+  <div id="ventanaLegal" class="fondo-modal" hidden>
+    <div class="caja-modal" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+      <div class="cabeza-modal">
+        <h2 id="tituloModal" class="titulo-modal"></h2>
+        <button id="btnCerrarModal" class="btn-cerrar" type="button" aria-label="Cerrar">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="cuerpoModal" class="cuerpo-modal"></div>
+    </div>
+  </div>
+
+  <template id="privacyTemplate">
+    <p><strong>1. Datos que recopilamos:</strong> Al iniciar sesión con Google mediante Firebase Authentication, recibimos tu nombre, correo electrónico, foto de perfil y tu identificador único (UID). No usamos cookies de publicidad ni analíticas de terceros.</p>
+    <p><strong>2. Almacenamiento en la nube:</strong> Los scripts que subes y su índice se guardan en Cloudflare Workers KV asociados a tu UID para sincronizarse entre dispositivos.</p>
+    <p><strong>3. Uso y terceros:</strong> Los datos se procesan únicamente mediante Google Firebase (autenticación) y Cloudflare (alojamiento de texto plano). Los enlaces de desbloqueo Pro se abren en Linkvertise o LootLabs bajo sus propias políticas.</p>
+    <p><strong>4. Eliminación de datos:</strong> Puedes eliminar cualquier script del servidor en cualquier momento con el botón Eliminar.</p>
+  </template>
+
+  <template id="termsTemplate">
+    <p><strong>1. Responsabilidad del usuario:</strong> Eres el único responsable del código que almacenas, ofuscas y compartes mediante LoadstringGenerator.</p>
+    <p><strong>2. Contenido prohibido:</strong> Está prohibido subir malware, scripts para robar cuentas o credenciales, phishing, contenido ilegal o código con derechos de autor sin permiso.</p>
+    <p><strong>3. Límites y Plan Pro:</strong> El plan Gratis permite hasta 10 scripts y 100 KB por archivo; el Plan Pro amplía límites durante 24 horas y exige completar el enlace sin bypassers.</p>
+    <p><strong>4. Enlaces públicos:</strong> Los enlaces /raw/ sirven texto plano; no guardes contraseñas ni datos personales en tus scripts.</p>
+  </template>
+
+  <template id="abuseTemplate">
+    <p>Si encuentras un enlace <strong>/raw/</strong> con código malicioso, phishing, datos privados o material con derechos de autor (DMCA), repórtalo para retirarlo.</p>
+    <p><strong>Correo de contacto:</strong> <a class="correo-modal" href="mailto:tu-correo-de-contacto@gmail.com">tu-correo-de-contacto@gmail.com</a></p>
+    <p>Incluye el enlace exacto <code>/raw/...</code> y el motivo del reporte.</p>
+  </template>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
