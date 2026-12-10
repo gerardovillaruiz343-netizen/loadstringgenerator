@@ -1079,7 +1079,18 @@ body {
   pointer-events: none;
 }
 
+.canvas-polvo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .caja-carga {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1087,12 +1098,66 @@ body {
   padding: 20px;
 }
 
-.video-carga {
-  height: 58px;
-  width: auto;
-  border-radius: 8px;
-  object-fit: contain;
-  pointer-events: none;
+.logo-carga-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+  margin-bottom: 6px;
+}
+
+.logo-carga-main {
+  display: block;
+  font-size: clamp(38px, 9.5vw, 74px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  color: #FFFFFF;
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity 0.65s ease, filter 0.65s ease;
+}
+
+.logo-carga-sub {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-22px, -3.2vw, -12px);
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.logo-carga-gen {
+  font-size: clamp(16px, 3.8vw, 27px);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #335FFF;
+  text-shadow: 0 2px 10px rgba(17, 18, 20, 0.95), 0 0 18px rgba(51, 95, 255, 0.45);
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity 0.65s ease, filter 0.65s ease;
+}
+
+.logo-carga-copy {
+  font-size: clamp(9px, 1.4vw, 11px);
+  font-weight: 600;
+  color: #FF3B3B;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 6px rgba(17, 18, 20, 0.95);
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(3px);
+  transition: opacity 0.55s ease, filter 0.55s ease;
+}
+
+.logo-carga-main.polvo-listo,
+.logo-carga-gen.polvo-listo,
+.logo-carga-copy.polvo-listo {
+  opacity: 1;
+  filter: blur(0);
 }
 
 .btn-entrar {
@@ -1168,5 +1233,91 @@ body {
 
   .cuerpo {
     padding: 18px 14px;
+  }
+}
+
+.pestanas {
+  gap: 8px;
+  padding: 8px 8px 12px;
+}
+
+.pestana {
+  min-width: 0;
+  border-radius: 8px;
+  background-color: #292c30;
+}
+
+.pestana.activa {
+  background-color: #25365f;
+  border-bottom-color: #6385ff;
+}
+
+:is(.pestana, .seccion button:not(.link-texto), #btnArriba) {
+  --canto: #15171a;
+  --relieve: 4px;
+  --desplazamiento: 0px;
+
+  background-image: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 8%),
+    transparent 55%,
+    rgb(0 0 0 / 8%)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 var(--relieve) 0 var(--canto);
+  transform: translateY(var(--desplazamiento));
+  transition:
+    transform 100ms ease,
+    box-shadow 100ms ease,
+    background-color 140ms ease;
+}
+
+:is(.seccion .btn-azul, #btnArriba, .pestana.activa) {
+  --canto: #1a358f;
+}
+
+.seccion .btn-rojo {
+  --canto: #682b31;
+}
+
+.seccion .btn-ambar {
+  --canto: #614918;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.pestana, .seccion button:not(.link-texto), #btnArriba):enabled:hover {
+    --relieve: 5px;
+    --desplazamiento: -1px;
+  }
+}
+
+:is(.pestana, .seccion button:not(.link-texto), #btnArriba):enabled:active {
+  --relieve: 1px;
+  --desplazamiento: 3px;
+}
+
+:is(.pestana, .seccion button:not(.link-texto), #btnArriba):focus-visible {
+  outline: 2px solid #a9beff;
+  outline-offset: 3px;
+}
+
+:is(.pestana, .seccion button:not(.link-texto), #btnArriba):disabled {
+  --relieve: 1px;
+  background-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.pestana, .seccion button:not(.link-texto), #btnArriba) {
+    transition: none;
+    transform: none;
+  }
+
+  .logo-carga-main,
+  .logo-carga-gen,
+  .logo-carga-copy {
+    opacity: 1;
+    filter: none;
+    transition: none;
   }
 }

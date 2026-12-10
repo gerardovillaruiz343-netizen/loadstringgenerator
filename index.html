@@ -17,14 +17,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
 
   <div id="pantallaCarga" class="pantalla-carga">
+    <canvas id="canvasPolvo" class="canvas-polvo" aria-hidden="true"></canvas>
     <div class="caja-carga">
-      <video class="video-carga" src="logovideo.mp4" autoplay loop muted playsinline></video>
+      <div class="logo-carga-texto" aria-label="Loadstring Generator">
+        <span class="logo-carga-main">LOADSTRING</span>
+        <div class="logo-carga-sub">
+          <span class="logo-carga-gen">GENERATOR</span>
+          <span class="logo-carga-copy">Copyright: Gerardo Villa Ruiz.</span>
+        </div>
+      </div>
       <button id="btnEntrar" class="btn-azul btn-entrar" type="button">
         <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
           <polygon points="5 3 19 12 5 21 5 3"/>
@@ -145,12 +152,12 @@
             <p class="sub-sec" data-i18n="subKey">Crea una plantilla Luau con ventana de llave para monetizar tus propios scripts.</p>
           </div>
 
-          <label class="etiqueta" for="selectKeyEstilo" data-i18n="lblKeyEstilo">Estilo visual de la interfaz (solo Key System)</label>
+          <label class="etiqueta" for="selectKeyEstilo" data-i18n="lblKeyEstilo">Librería oficial para el Key System (no modifica tu script)</label>
           <select id="selectKeyEstilo" class="campo">
-            <option value="fluent" data-i18n="optKeyFluent">Fluent — Acrílico moderno (Windows 11)</option>
-            <option value="windui" data-i18n="optKeyWindui">WindUI — Minimalista oscuro redondeado</option>
-            <option value="linoria" data-i18n="optKeyLinoria">Linoria — Clásico compacto con bordes finos</option>
-            <option value="rayfield" data-i18n="optKeyRayfield">Rayfield — Tarjetas oscuras estilo Sirius</option>
+            <option value="fluent" data-i18n="optKeyFluent">Fluent (Oficial - dawid-scripts)</option>
+            <option value="windui" data-i18n="optKeyWindui">WindUI (Oficial - Footagesus)</option>
+            <option value="linoria" data-i18n="optKeyLinoria">LinoriaLib (Oficial - violin-suzutsuki)</option>
+            <option value="rayfield" data-i18n="optKeyRayfield">Rayfield (Oficial - Sirius)</option>
           </select>
 
           <label class="etiqueta" for="cajaKeyTitulo" data-i18n="lblKeyTitulo">Nombre de tu Hub / Script</label>
@@ -558,6 +565,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=4"></script>
+  <script type="module" src="script.js?v=5"></script>
 </body>
 </html>
