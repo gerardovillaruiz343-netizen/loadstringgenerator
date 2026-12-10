@@ -94,17 +94,15 @@ body {
   display: flex;
   align-items: center;
   user-select: none;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
 }
 
-.texto-blanco {
-  color: #FFFFFF;
-}
-
-.texto-azul {
-  color: #335FFF;
+.logo-video {
+  height: 38px;
+  width: auto;
+  display: block;
+  border-radius: 6px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .acciones-arriba {
@@ -939,9 +937,9 @@ body {
     padding: 0 14px;
   }
 
-  .marca {
-    font-size: 17px;
-  }
+    .logo-video {
+    height: 30px;
+    }
 
   .btn-chico span {
     display: none;
@@ -958,5 +956,71 @@ body {
 
   .cuerpo {
     padding: 18px 14px;
+  }
+}
+.pantalla-carga {
+  position: fixed;
+  inset: 0;
+  background-color: #111214;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9000;
+  opacity: 1;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.pantalla-carga.chau {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.caja-carga {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.video-carga {
+  height: 58px;
+  width: auto;
+  border-radius: 8px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.barra-fondo {
+  width: 220px;
+  height: 6px;
+  background-color: #232527;
+  border-radius: 999px;
+  overflow: hidden;
+  border: none;
+}
+
+.barra-lleno {
+  width: 45%;
+  height: 100%;
+  background-color: #335FFF;
+  border-radius: 999px;
+  animation: moverBarra 1.1s ease-in-out infinite;
+}
+
+.texto-carga {
+  font-size: 14px;
+  font-weight: 600;
+  color: #BDBEBE;
+  letter-spacing: 0.02em;
+}
+
+@keyframes moverBarra {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(240%);
   }
 }

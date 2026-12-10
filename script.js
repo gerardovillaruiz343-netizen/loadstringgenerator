@@ -844,3 +844,21 @@ onAuthStateChanged(auth, async (u) => {
 ponerCursor();
 pintarLista();
 pintarPantalla();
+function quitarCarga() {
+  let pantalla = agarrar("pantallaCarga");
+  if (!pantalla || pantalla.classList.contains("chau")) return;
+  pantalla.classList.add("chau");
+  setTimeout(() => {
+    pantalla.remove();
+  }, 450);
+}
+
+if (document.readyState === "complete") {
+  setTimeout(quitarCarga, 700);
+} else {
+  window.addEventListener("load", () => {
+    setTimeout(quitarCarga, 8000);
+  });
+}
+
+setTimeout(quitarCarga, 3500);
