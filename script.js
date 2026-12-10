@@ -589,30 +589,41 @@ async function canjearProSiVuelve() {
   if (!params.has("desbloquear") || !miCuenta) return;
 
   cambiarTab("pro");
-  avisar("avisoPro", "Verificando que completaste el enlace sin bypass...", true);
+  avisar("avisoPro", "Esperando confirmación del servidor de LootLabs...", true);
 
   try {
     let token = await miCuenta.getIdToken();
-    let resp = await fetch(miApi + "/api/pro/canjear", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + token
-      },
-      body: JSON.stringify({
-        ref: document.referrer || "",
-        hash: params.get("hash") || ""
-      })
-    });
-    let datos = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(datos.error || "No se pudo activar el Plan Pro.");
+    for (let intento = 0; intento < 4; intento++) {
+      let resp = await fetch(miApi + "/api/pro/canjear", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: "{}"
+      });
+      let datos = await resp.json().catch(() => ({}));
 
-    esPro = true;
-    proHasta = Number(datos.expiraEn || 0);
-    window.history.replaceState({}, "", window.location.pathname);
-    pintarEstadoPro();
-    await jalarDeLaNube();
-    avisar("avisoPro", "Plan Pro activado por 24 horas.", true);
+      if (resp.status === 200 && datos.esPro) {
+        esPro = true;
+        proHasta = Number(datos.expiraEn || 0);
+        window.history.replaceState({}, "", window.location.pathname);
+        pintarEstadoPro();
+        await jalarDeLaNube();
+        avisar("avisoPro", "Plan Pro activado por 24 horas.", true);
+        return;
+      }
+
+      if (resp.status === 202 || datos.esperando) {
+        if (intento < 3) {
+          await new Promise((r) => setTimeout(r, 2500));
+          continue;
+        }
+        throw new Error(datos.error || "LootLabs no confirmó que completaste el enlace.");
+      }
+
+      throw new Error(datos.error || "No se pudo activar el Plan Pro.");
+    }
   } catch (err) {
     window.history.replaceState({}, "", window.location.pathname);
     avisar("avisoPro", err.message, false);
