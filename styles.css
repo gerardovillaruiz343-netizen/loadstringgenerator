@@ -5,6 +5,10 @@
   cursor: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   background-color: #191B1D;
