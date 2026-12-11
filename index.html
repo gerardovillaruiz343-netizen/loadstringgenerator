@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -51,6 +51,15 @@
     </div>
     <div class="acciones-arriba">
       <button id="btnIdioma" class="btn-gris btn-idioma" type="button" title="Cambiar idioma / Switch language">EN</button>
+      <button id="btnMusica" class="btn-gris btn-idioma btn-musica" type="button" title="Música / Music" aria-pressed="false">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
+          <line class="tachado" x1="3" y1="3" x2="21" y2="21"/>
+        </svg>
+        <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
       <span id="insigniaPro" class="chip-pro" hidden>PRO</span>
       <button id="btnArriba" class="btn-azul btn-chico" type="button">
         <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
@@ -563,6 +572,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=7"></script>
+  <script type="module" src="script.js?v=8"></script>
 </body>
 </html>

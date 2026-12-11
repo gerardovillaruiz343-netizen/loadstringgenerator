@@ -564,6 +564,77 @@ function iniciarEfectoPolvo(pantalla) {
   };
 }
 
+const claveMusica = "lsg_musica_apagada";
+let musicaFondo = null;
+let musicaFade = 0;
+const volumenMusica = 0.35;
+
+function musicaPreferidaApagada() {
+  try {
+    return localStorage.getItem(claveMusica) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function guardarPreferenciaMusica(apagada) {
+  try {
+    localStorage.setItem(claveMusica, apagada ? "1" : "0");
+  } catch (e) {}
+}
+
+function fundirMusica(destino, ms, alTerminar) {
+  clearInterval(musicaFade);
+  let inicio = musicaFondo.volume;
+  let pasos = Math.max(1, Math.round(ms / 40));
+  let paso = 0;
+  musicaFade = setInterval(() => {
+    paso++;
+    musicaFondo.volume = Math.min(1, Math.max(0, inicio + (destino - inicio) * (paso / pasos)));
+    if (paso >= pasos) {
+      clearInterval(musicaFade);
+      if (alTerminar) alTerminar();
+    }
+  }, 40);
+}
+
+function actualizarBotonMusica(sonando) {
+  let btn = agarrar("btnMusica");
+  if (!btn) return;
+  btn.classList.toggle("sonando", sonando);
+  btn.setAttribute("aria-pressed", sonando ? "true" : "false");
+}
+
+function prenderMusica() {
+  if (!musicaFondo) return;
+  musicaFondo.play().then(() => {
+    actualizarBotonMusica(true);
+    fundirMusica(volumenMusica, 2500);
+  }).catch(() => actualizarBotonMusica(false));
+}
+
+function apagarMusica() {
+  if (!musicaFondo) return;
+  actualizarBotonMusica(false);
+  fundirMusica(0, 600, () => musicaFondo.pause());
+}
+
+function prepararMusica() {
+  musicaFondo = new Audio("musicafondo.mp3");
+  musicaFondo.loop = true;
+  musicaFondo.preload = "auto";
+  musicaFondo.volume = 0;
+  agarrar("btnMusica")?.addEventListener("click", () => {
+    if (musicaFondo.paused || agarrar("btnMusica").getAttribute("aria-pressed") !== "true") {
+      guardarPreferenciaMusica(false);
+      prenderMusica();
+    } else {
+      guardarPreferenciaMusica(true);
+      apagarMusica();
+    }
+  });
+}
+
 function prepararPantallaCarga() {
   let pantalla = agarrar("pantallaCarga");
   let boton = agarrar("btnEntrar");
@@ -618,6 +689,7 @@ function prepararPantallaCarga() {
       audioNotif.play().catch(() => {});
 
       pantalla.classList.add("chau");
+      if (!musicaPreferidaApagada()) prenderMusica();
       setTimeout(() => {
         detenerPolvo();
         pantalla.remove();
@@ -1596,6 +1668,7 @@ function iniciarEventos() {
 }
 
 prepararCursor();
+prepararMusica();
 prepararPantallaCarga();
 iniciarEventos();
 aplicarIdioma();
