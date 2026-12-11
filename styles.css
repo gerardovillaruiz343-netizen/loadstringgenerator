@@ -198,6 +198,10 @@ body {
   filter: blur(0);
 }
 
+.logo-carga-main.polvo-listo {
+  opacity: 0.28;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .logo-carga-main,
   .logo-carga-gen,
@@ -205,6 +209,10 @@ body {
     opacity: 1;
     filter: none;
     transition: none;
+  }
+
+  .logo-carga-main {
+    opacity: 0.28;
   }
 }
 
