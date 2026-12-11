@@ -1,4 +1,4 @@
-import { textosPerfil, escapar, htmlTarjetaPerfil, limpiarUsuario, validarUsuario } from "./perfiles.js?v=1";
+import { textosPerfil, escapar, htmlTarjetaPerfil, limpiarUsuario, validarUsuario } from "./perfiles.js?v=2";
 
 const miApi = "https://loadstring-api.gerardovillaruiz343.workers.dev";
 
@@ -84,7 +84,7 @@ async function cargar() {
     let datos = await resp.json();
     let perfil = datos.perfil || {};
     document.title = `${perfil.nombre || "@" + perfil.usuario} · LoadstringGenerator`;
-    agarrar("perfilPublico").innerHTML = htmlTarjetaPerfil(perfil, { verificado: Boolean(datos.verificado) }, t);
+    agarrar("perfilPublico").innerHTML = htmlTarjetaPerfil(perfil, { verificado: Boolean(datos.verificado), admin: Boolean(datos.admin) }, t);
     pintarScripts(Array.isArray(datos.scripts) ? datos.scripts : []);
   } catch (e) {
     mostrarError();

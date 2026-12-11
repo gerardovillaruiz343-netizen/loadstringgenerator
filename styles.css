@@ -1625,3 +1625,24 @@ a.chip-red:hover {
 #btnQuitarVerif {
   white-space: nowrap;
 }
+
+.insignia-admin {
+  display: block;
+  filter: drop-shadow(0 2px 7px rgba(245, 197, 66, 0.55));
+  animation: brilloAdmin 3.2s ease-in-out infinite;
+}
+
+@keyframes brilloAdmin {
+  0%, 100% { filter: drop-shadow(0 2px 5px rgba(245, 197, 66, 0.4)); }
+  50% { filter: drop-shadow(0 2px 11px rgba(245, 197, 66, 0.85)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insignia-admin {
+    animation: none;
+  }
+}
+
+#insigniaBarra {
+  gap: 4px;
+}

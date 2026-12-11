@@ -12,6 +12,8 @@ import {
   redesSociales,
   textosPerfil,
   insigniaSvg,
+  insigniaAdminSvg,
+  esPermanente,
   escapar,
   validarUsuario,
   limpiarUsuario,
@@ -21,7 +23,7 @@ import {
   htmlTarjetaPerfil,
   diasRestantes,
   enviarCorreoVerificacion
-} from "./perfiles.js?v=1";
+} from "./perfiles.js?v=2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -50,6 +52,7 @@ let idioma = detectarIdioma();
 let miPerfil = null;
 let miVerif = { verificadoHasta: 0, solicitud: null };
 let proPorVerif = false;
+let miAdmin = false;
 
 const textos = {
   es: {
@@ -1102,6 +1105,7 @@ Window:SelectTab(1)
 }
 
 function formatearRestante(expiraEn) {
+  if (esPermanente(expiraEn)) return t("proPermanente");
   let diff = Math.max(0, expiraEn - Date.now());
   if (diff > 172800000) return `${Math.floor(diff / 86400000)} ${t("dias")}`;
   let horas = Math.floor(diff / 3600000);
@@ -1123,12 +1127,13 @@ function pintarEstadoPro() {
   }
   if (textoPro) {
     textoPro.textContent = activo
-      ? `${proPorVerif ? t("proPorVerif") : t("planProActivo")} (${formatearRestante(proHasta)})`
+      ? (esPermanente(proHasta) ? t("proPermanente") : `${proPorVerif ? t("proPorVerif") : t("planProActivo")} (${formatearRestante(proHasta)})`)
       : t("planGratis");
   }
   if (btnPro) {
     let sp = btnPro.querySelector("span");
     if (sp) sp.textContent = activo ? t("renovarPro") : t("btnDesbloquearPro");
+    btnPro.hidden = activo && esPermanente(proHasta);
   }
 }
 
@@ -1557,7 +1562,7 @@ function pintarVistaPerfil() {
   });
   vista.innerHTML = htmlTarjetaPerfil(
     Object.assign({}, datos, { avatar, redes }),
-    { verificado: estoyVerificado(), fotoRespaldo: miCuenta.photoURL || "", mostrarPrivado: true },
+    { verificado: estoyVerificado(), admin: miAdmin, fotoRespaldo: miCuenta.photoURL || "", mostrarPrivado: true },
     t
   );
   let contador = agarrar("contadorDesc");
@@ -1568,7 +1573,7 @@ function pintarPerfil() {
   if (!agarrar("panelPerfil")) return;
   let insBarra = agarrar("insigniaBarra");
   if (insBarra) {
-    insBarra.innerHTML = estoyVerificado() ? insigniaSvg(16) : "";
+    insBarra.innerHTML = (estoyVerificado() ? insigniaSvg(16) : "") + (miAdmin ? insigniaAdminSvg(16) : "");
     insBarra.hidden = !estoyVerificado();
   }
   if (!miCuenta) return;
@@ -1591,7 +1596,10 @@ function pintarPerfil() {
   let estado = agarrar("estadoVerif");
   let sol = miVerif.solicitud;
   let texto = t("estNinguna");
-  if (estoyVerificado()) {
+  let permanente = esPermanente(miVerif.verificadoHasta);
+  if (permanente) {
+    texto = t("estPermanente");
+  } else if (estoyVerificado()) {
     texto = `${t("estVerificado")} ${diasRestantes(miVerif.verificadoHasta)} ${t("dias")}`;
     if (sol && sol.estado === "pendiente") texto += " · " + t("estPendiente");
   } else if (sol && sol.estado === "pendiente") {
@@ -1612,6 +1620,14 @@ function pintarPerfil() {
     if (sp) sp.textContent = estoyVerificado() ? t("btnRenovarVerif") : t("btnEnviarVerif");
     btn.disabled = Boolean(sol && sol.estado === "pendiente");
   }
+  ["btnEnviarVerif", "cajaVideoVerif"].forEach((id) => {
+    let el = agarrar(id);
+    if (el) el.hidden = permanente;
+  });
+  let etiquetaVideo = document.querySelector('label[for="cajaVideoVerif"]');
+  if (etiquetaVideo) etiquetaVideo.hidden = permanente;
+  let avisoVerifEl = agarrar("avisoVerif");
+  if (avisoVerifEl && permanente) avisoVerifEl.hidden = true;
 
   let admin = agarrar("panelAdmin");
   if (admin) admin.hidden = !esAdmin();
@@ -1627,8 +1643,10 @@ async function jalarPerfil() {
     let datos = await llamarApi("/api/perfil");
     miPerfil = datos.perfil || null;
     miVerif = datos.verificacion || { verificadoHasta: 0, solicitud: null };
+    miAdmin = Boolean(datos.admin);
   } catch (err) {
     miPerfil = null;
+    miAdmin = false;
     miVerif = { verificadoHasta: 0, solicitud: null };
   }
   llenarFormPerfil(miPerfil);
@@ -2042,6 +2060,7 @@ onAuthStateChanged(auth, async (user) => {
     miPerfil = null;
     miVerif = { verificadoHasta: 0, solicitud: null };
     proPorVerif = false;
+    miAdmin = false;
     pintarPerfil();
     cancelarEdicion();
     pintarEstadoPro();

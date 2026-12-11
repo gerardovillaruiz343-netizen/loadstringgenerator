@@ -85,6 +85,9 @@ export const textosPerfil = {
     volverInicio: "Ir a LoadstringGenerator",
     cargandoPerfil: "Cargando perfil...",
     verificado: "Verificado",
+    admin: "Administrador",
+    estPermanente: "Verificación permanente (cuenta del dueño).",
+    proPermanente: "Pro permanente",
     copiar: "Copiar",
     copiado: "¡Copiado!",
     compartir: "Página"
@@ -157,6 +160,9 @@ export const textosPerfil = {
     volverInicio: "Go to LoadstringGenerator",
     cargandoPerfil: "Loading profile...",
     verificado: "Verified",
+    admin: "Administrator",
+    estPermanente: "Permanent verification (owner account).",
+    proPermanente: "Permanent Pro",
     copiar: "Copy",
     copiado: "Copied!",
     compartir: "Page"
@@ -165,6 +171,16 @@ export const textosPerfil = {
 
 export function insigniaSvg(tam = 18) {
   return `<svg class="insignia-verif" width="${tam}" height="${tam}" viewBox="0 0 24 24" role="img" aria-label="Verificado"><path fill="#335FFF" d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.6 1.6-.6 2.9 1.4 2.6-2 2.2-.2 3-2.9.6-1.6 2.6-2.8-1-2.3 1.9-2.4-1.8-3 .2-1-2.8-2.6-1.6.6-2.9L1.5 12l2-2.2.2-3 2.9-.6L8.2 3.6l2.8 1z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.6 12.3l3 3 5.8-6.2"/></svg>`;
+}
+
+export function insigniaAdminSvg(tam = 18) {
+  return `<svg class="insignia-admin" width="${tam}" height="${tam}" viewBox="0 0 24 24" role="img" aria-label="Admin"><path fill="#F5C542" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round" d="M12 1.8l8 3v6.3c0 5-3.4 9.2-8 11.1-4.6-1.9-8-6.1-8-11.1V4.8z"/><path fill="#3A2A00" d="M13.2 5.8L7.9 13.2h3.5l-.8 5 5.5-7.6h-3.6z"/></svg>`;
+}
+
+export const hastaPermanente = 4102444800000;
+
+export function esPermanente(hasta) {
+  return Number(hasta || 0) >= hastaPermanente;
 }
 
 export function escapar(str) {
@@ -270,13 +286,14 @@ export function htmlTarjetaPerfil(perfil, opciones, t) {
     ? `<img class="foto-perfil" src="${escapar(foto)}" alt="" referrerpolicy="no-referrer">`
     : `<div class="foto-perfil foto-inicial">${inicial}</div>`;
   let insignia = opciones.verificado ? `<span class="insignia-wrap" title="${escapar(t("verificado"))}">${insigniaSvg(20)}</span>` : "";
+  let insigniaAdmin = opciones.admin ? `<span class="insignia-wrap" title="${escapar(t("admin"))}">${insigniaAdminSvg(20)}</span>` : "";
   let chipPrivado = opciones.mostrarPrivado && p.publico === false ? `<span class="badge-script rojo">${escapar(t("perfilPrivadoChip"))}</span>` : "";
   let redes = htmlRedes(p.redes);
   return `
     <div class="perfil-cabeza">
       ${fotoHtml}
       <div class="perfil-datos">
-        <div class="perfil-nombre"><strong>${escapar(p.nombre || t("sinNombre"))}</strong>${insignia}${chipPrivado}</div>
+        <div class="perfil-nombre"><strong>${escapar(p.nombre || t("sinNombre"))}</strong>${insignia}${insigniaAdmin}${chipPrivado}</div>
         ${p.usuario ? `<span class="perfil-usuario">@${escapar(p.usuario)}</span>` : ""}
       </div>
     </div>
