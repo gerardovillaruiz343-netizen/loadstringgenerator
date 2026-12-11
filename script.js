@@ -7,7 +7,7 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-const datosFirebase = {
+const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
   authDomain: "loadstring-generator-9cb6e.firebaseapp.com",
   projectId: "loadstring-generator-9cb6e",
@@ -16,11 +16,21 @@ const datosFirebase = {
   appId: "1:203362926556:web:7219a0136b055a2ebbd919"
 };
 
-const auth = getAuth(initializeApp(datosFirebase));
-const google = new GoogleAuthProvider();
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+
 const miApi = "https://loadstring-api.gerardovillaruiz343.workers.dev";
 const claveLocal = "loadstring_generator_local_v2";
 const claveIdioma = "loadstring_generator_lang";
+
+let miCuenta = null;
+let esPro = false;
+let proHasta = 0;
+let misScripts = [];
+let tabActual = "generar";
+let editandoId = null;
+let idioma = detectarIdioma();
 
 const textos = {
   es: {
@@ -38,10 +48,9 @@ const textos = {
     btnGenerar: "Generar loadstring",
     resVacio: "Aquí aparecerá tu loadstring generado...",
     guardar: "Guardar",
-    guardado: "Guardado",
     copiar: "Copiar",
-    copiado: "Copiado",
-    ponLink: "Pon un link primero.",
+    copiado: "¡Copiado!",
+    guardadoLocal: "Guardado",
     titKey: "Generador de Key System",
     subKey: "Crea una plantilla Luau con ventana de llave para monetizar tus propios scripts.",
     lblKeyEstilo: "Librería oficial para el Key System (no modifica tu script)",
@@ -58,16 +67,13 @@ const textos = {
     btnGenerarKey: "Generar plantilla Key System",
     keyVacio: "Aquí aparecerá tu script con Key System...",
     enviarOfuscar: "Enviar a Ofuscar",
-    keyFaltanDatos: "Completa el enlace de la key, la llave válida y el código a ejecutar.",
-    keyListo: "Plantilla de Key System lista para usar.",
     titLogin: "Inicia sesión para continuar",
     subLogin: "Necesitas una cuenta de Google para sincronizar scripts en la nube, ofuscar código y activar el Plan Pro.",
     btnGoogle: "Iniciar sesión con Google",
     legalPre: "Al continuar aceptas los",
-    legalY: "y la",
     terminos: "Términos de Uso",
+    legalY: "y la",
     privacidad: "Política de Privacidad",
-    abuso: "Reportar Abuso / DMCA",
     salir: "Salir",
     titGuardar: "Almacenar Código en la Nube",
     titEditar: "Editar Script Existente",
@@ -85,17 +91,13 @@ const textos = {
     pasoImgur2: "Cuando termine de subir, mantén presionada la imagen (en celular) o haz clic derecho (en PC) y elige Copiar dirección de imagen.",
     pasoImgur3: "Verifica que el link empiece con https://i.imgur.com/ y termine en .png, .jpg o .webp, y pégalo en la caja de arriba.",
     lblCodigo: "Código Lua / Luau",
-    phCodigo: "Pega tu código aquí...",
     minificar: "Minificar Lua",
-    minificadoOk: "Código minificado correctamente.",
-    minificadoVacio: "Pega código Lua/Luau primero para minificar.",
+    phCodigo: "Pega tu código aquí...",
     lblAntiNav: "Protección anti-navegador (bloquea Chrome/Edge en /raw/)",
     btnSubir: "Guardar código y crear link",
-    btnGuardarCambios: "Guardar cambios en el mismo link",
+    btnGuardarCambios: "Guardar cambios",
     tusCodigos: "Tus códigos",
     phBuscar: "Buscar por nombre o link...",
-    sinScripts: "Todavía no guardas ningún código.",
-    sinCoincidencias: "No hay scripts que coincidan con tu búsqueda.",
     titOfuscar: "Ofuscar Código",
     subOfuscar: "Elige el nivel de protección; el script resultante se ejecuta igual que el original.",
     lblNivel: "Nivel de ofuscación",
@@ -113,10 +115,8 @@ const textos = {
     subPro: "Completa un enlace rápido en LootLabs para desbloquear todas las funciones Pro por 24 horas.",
     avisoAdblock: "Desactiva tu bloqueador de anuncios (AdBlock, Brave Shields o DNS privado) antes de continuar o la página de LootLabs cargará en blanco.",
     estadoActual: "Estado actual",
-    planGratis: "Plan Gratis",
-    gratis: "Gratis",
     btnDesbloquearPro: "Desbloquear Pro 24h",
-    btnRenovarPro: "Renovar Pro 24h",
+    renovarPro: "Renovar Pro +24h",
     thFuncion: "Función",
     thGratis: "Gratis",
     fScripts: "Scripts en la nube",
@@ -124,6 +124,8 @@ const textos = {
     pScripts: "Ilimitados",
     fPeso: "Tamaño máximo",
     fEditar: "Editar sin cambiar link",
+    no: "No",
+    si: "Sí",
     fPausar: "Activar / Pausar script",
     fCustom: "Link personalizado /raw/",
     fAntiNav: "Protección anti-navegador",
@@ -131,139 +133,146 @@ const textos = {
     fOfu: "Ofuscador Nivel 2/3 + PlaceId",
     gOfu: "Solo Nivel 1",
     pOfu: "Todos + PlaceId",
-    si: "Sí",
-    no: "No",
+    abuso: "Reportar Abuso / DMCA",
     notaPie: "LoadstringGenerator es una herramienta independiente para alojar, formatear y ofuscar scripts Lua/Luau. No está afiliada, asociada ni respaldada por Roblox Corporation.",
-    ejecuciones: "ejecuciones",
+    planGratis: "Plan Gratis",
+    planGratisMini: "Gratis",
+    planProActivo: "Plan Pro Activo",
+    esperandoLoot: "Activando Plan Pro...",
+    proActivado: "¡Plan Pro activado por 24 horas!",
+    abriendoLoot: "Abriendo LootLabs...",
+    linkInvalido: "Pega un enlace válido que empiece con http:// o https://",
+    pegaCodigo: "Escribe o pega código Lua antes de continuar.",
+    subiendo: "Subiendo script...",
+    guardandoCambios: "Guardando cambios...",
+    subidoOk: "Script guardado y listo para usar.",
+    actualizadoOk: "Script actualizado sin cambiar el link.",
+    editandoEnlace: "Editando enlace: /raw/",
+    sinScripts: "Todavía no tienes scripts guardados en la nube.",
+    sinResultados: "No se encontraron scripts con esa búsqueda.",
+    soloProEditar: "Editar sin cambiar el link requiere Plan Pro.",
+    soloProPausar: "Pausar o activar scripts requiere Plan Pro.",
+    soloProAlias: "Los enlaces personalizados son solo para Plan Pro.",
+    soloProAntiNav: "La protección anti-navegador es solo para Plan Pro.",
+    soloProNivel: "Los niveles 2 y 3 son exclusivos del Plan Pro.",
+    soloProPlaceId: "El bloqueo por PlaceId es exclusivo del Plan Pro.",
+    fechaRequerida: "Elige una fecha límite válida para el Nivel 3.",
+    placeIdInvalido: "El PlaceId debe contener solo números.",
+    minificadoOk: "Código minificado correctamente.",
+    ofuListo: "Código ofuscado correctamente.",
+    keyFaltanDatos: "Completa la llave válida y el código/loadstring a ejecutar.",
+    keyGeneradaOk: "Plantilla Key System generada correctamente.",
+    confirmarBorrar: "¿Seguro que deseas eliminar este script permanentemente?",
     pausado: "Pausado",
+    activo: "Activo",
     pausar: "Pausar",
     activar: "Activar",
-    compartir: "Página /s/",
-    codigo: "Código",
     editar: "Editar",
-    eliminar: "Eliminar",
-    cargandoTxt: "Cargando...",
-    borrandoTxt: "Borrando...",
-    subiendoTxt: "Subiendo...",
-    actualizandoTxt: "Actualizando...",
-    preparandoTxt: "Preparando enlace...",
-    esperandoLoot: "Esperando confirmación del servidor de LootLabs...",
-    proActivado: "Plan Pro activado por 24 horas.",
-    errorPlaceId: "El PlaceId debe contener solo números.",
-    errorPlaceIdPro: "El bloqueo por PlaceId es solo para Plan Pro.",
-    errorImgur: "La portada debe ser un enlace válido de Imgur (https://i.imgur.com/...).",
-    errorEditarPro: "Editar sin cambiar el link es solo para Plan Pro.",
-    errorPausaPro: "Activar o pausar scripts es solo para Plan Pro.",
-    scriptGuardado: "Link /raw/ y página /s/ creados en la nube.",
-    scriptActualizado: "Script actualizado sin cambiar el link.",
-    scriptBorrado: "Script borrado del servidor.",
-    scriptPausadoOk: "Script pausado temporalmente.",
-    scriptActivadoOk: "Script reactivado correctamente.",
-    legalPrivacy: "<p><strong>1. Datos que recopilamos:</strong> Al iniciar sesión con Google mediante Firebase Authentication, recibimos tu nombre, correo electrónico, foto de perfil y tu identificador único (UID). No usamos cookies de publicidad ni analíticas de terceros.</p><p><strong>2. Almacenamiento en la nube:</strong> Los scripts, su portada de Imgur y su índice se guardan en Cloudflare Workers KV asociados a tu UID para sincronizarse entre dispositivos.</p><p><strong>3. Uso y terceros:</strong> Los datos se procesan mediante Google Firebase (autenticación), Cloudflare (alojamiento) e Imgur (si decides enlazar una portada). Los enlaces de desbloqueo Pro se abren en LootLabs bajo sus propias políticas.</p><p><strong>4. Eliminación de datos:</strong> Puedes eliminar cualquier script del servidor en cualquier momento con el botón Eliminar.</p>",
-    legalTerms: "<p><strong>1. Responsabilidad del usuario:</strong> Eres el único responsable del código y las portadas que almacenas, ofuscas y compartes mediante LoadstringGenerator.</p><p><strong>2. Contenido prohibido:</strong> Está prohibido subir malware, scripts para robar cuentas o credenciales, phishing, contenido ilegal o material con derechos de autor sin permiso.</p><p><strong>3. Límites y Plan Pro:</strong> El plan Gratis permite hasta 10 scripts y 100 KB por archivo; el Plan Pro amplía límites durante 24 horas completando el enlace oficial de LootLabs sin bypassers.</p><p><strong>4. Enlaces públicos:</strong> Los enlaces /raw/ y /s/ son públicos; no guardes contraseñas ni datos personales en tus scripts.</p>",
-    legalAbuse: "<p>Si encuentras un enlace <strong>/raw/</strong> o <strong>/s/</strong> con código malicioso, phishing, datos privados o material con derechos de autor (DMCA), repórtalo para retirarlo.</p><p><strong>Correo de contacto:</strong> <a class='correo-modal' href='mailto:soporte.loadstring@gmail.com'>soporte.loadstring@gmail.com</a></p><p>Incluye el enlace exacto <code>/raw/...</code> o <code>/s/...</code> y el motivo del reporte.</p>"
+    borrar: "Borrar",
+    compartir: "Página",
+    ejecuciones: "ejecuciones",
+    cargandoScript: "Cargando script...",
+    errorPortada: "Usa un enlace directo de Imgur (https://i.imgur.com/...).",
+    legalPrivacyTit: "Política de Privacidad",
+    legalPrivacyHtml: "<p>LoadstringGenerator utiliza Firebase Authentication (Google Sign-In) únicamente para identificar tu cuenta y asociar tus scripts almacenados en Cloudflare Workers KV.</p><p>No vendemos ni compartimos tu correo electrónico con terceros. Puedes eliminar cualquiera de tus scripts en cualquier momento desde la pestaña Guardar.</p>",
+    legalTermsTit: "Términos de Uso",
+    legalTermsHtml: "<p>LoadstringGenerator es una herramienta independiente para alojar, formatear, ofuscar código Lua/Luau y generar interfaces de verificación de llaves.</p><p>Eres responsable del contenido que alojes. Queda prohibido subir malware, enlaces de phishing o contenido ilegal. Nos reservamos el derecho de suspender o eliminar scripts que incumplan estas normas.</p>",
+    legalAbuseTit: "Reportar Abuso / DMCA",
+    legalAbuseHtml: "<p>Si detectas un script alojado que infringe derechos de autor o contiene material abusivo, envía el enlace exacto (<code>/raw/...</code> o <code>/s/...</code>) junto con el motivo del reporte al administrador del sitio para su revisión y retiro inmediato.</p>"
   },
   en: {
     entrar: "Enter",
     cargando: "Loading...",
     btnArriba: "Generate loadstring",
     tabGenerar: "Generate",
-    tabGuardar: "Cloud Save",
+    tabGuardar: "Save",
     tabOfuscar: "Obfuscate",
     tabKey: "Key System",
     tabPro: "Pro Plan",
     titGenerar: "Generate Loadstring",
-    subGenerar: "Paste a raw link to turn it into a ready-to-run Roblox command.",
-    lblLink: "Script URL",
+    subGenerar: "Paste a raw link to convert it into a ready-to-run command.",
+    lblLink: "Script link",
     btnGenerar: "Generate loadstring",
     resVacio: "Your generated loadstring will appear here...",
     guardar: "Save",
-    guardado: "Saved",
     copiar: "Copy",
-    copiado: "Copied",
-    ponLink: "Paste a link first.",
-    titKey: "Key System Builder",
-    subKey: "Generate a ready-to-use Luau Key System UI to monetize your own scripts.",
+    copiado: "Copied!",
+    guardadoLocal: "Saved",
+    titKey: "Key System Generator",
+    subKey: "Create a Luau template with a key window to monetize your own scripts.",
     lblKeyEstilo: "Official UI library for Key System (does not modify your script)",
     optKeyFluent: "Fluent (Official - dawid-scripts)",
     optKeyWindui: "WindUI (Official - Footagesus)",
     optKeyLinoria: "LinoriaLib (Official - violin-suzutsuki)",
     optKeyRayfield: "Rayfield (Official - Sirius)",
-    lblKeyTitulo: "Hub / Script Name",
+    lblKeyTitulo: "Your Hub / Script Name",
     phKeyTitulo: "Ex: MyHub VIP",
-    lblKeyLink: "Get Key Link (LootLabs, Discord, etc.)",
+    lblKeyLink: "Link to get the Key (LootLabs, Discord, etc.)",
     lblKeyValor: "Valid Key",
     phKeyValor: "Ex: VIP-2026-KEY",
-    lblKeyScript: "Code or Loadstring to execute on valid key",
-    btnGenerarKey: "Generate Key System Template",
-    keyVacio: "Your Key System Luau script will appear here...",
+    lblKeyScript: "Code or Loadstring to execute when key is valid",
+    btnGenerarKey: "Generate Key System template",
+    keyVacio: "Your Key System script will appear here...",
     enviarOfuscar: "Send to Obfuscator",
-    keyFaltanDatos: "Fill in the key link, valid key, and script to execute.",
-    keyListo: "Key System template ready.",
     titLogin: "Sign in to continue",
-    subLogin: "Sign in with Google to sync scripts across devices, obfuscate code, and unlock Pro.",
+    subLogin: "You need a Google account to sync scripts in the cloud, obfuscate code, and unlock the Pro Plan.",
     btnGoogle: "Sign in with Google",
     legalPre: "By continuing you accept the",
-    legalY: "and",
     terminos: "Terms of Use",
+    legalY: "and",
     privacidad: "Privacy Policy",
-    abuso: "Report Abuse / DMCA",
     salir: "Sign out",
-    titGuardar: "Cloud Script Hosting",
+    titGuardar: "Store Code in the Cloud",
     titEditar: "Edit Existing Script",
-    subGuardar: "Your scripts sync across all devices and generate a public share page with cover image.",
+    subGuardar: "Your scripts sync across devices and generate a public share page with cover.",
     cancelar: "Cancel",
     lblNombre: "Script name",
     phNombre: "Ex: MyScriptV1",
     lblAlias: "Custom link (/raw/your-name)",
     phAlias: "my-vip-script (optional)",
-    lblPortada: "Script or game cover image (Imgur, optional)",
-    verTutorialImgur: "How to upload on Imgur?",
-    tutImgurTit: "Quick tutorial to upload your cover via Imgur",
+    lblPortada: "Script or game cover (Imgur, optional)",
+    verTutorialImgur: "How to upload to Imgur?",
+    tutImgurTit: "Quick tutorial to upload your cover on Imgur",
     abrirImgur: "Open Imgur",
-    pasoImgur1: "Click Open Imgur and upload your script banner or a Roblox game screenshot.",
-    pasoImgur2: "Once uploaded, long-press (mobile) or right-click (PC) the image and pick Copy image address.",
-    pasoImgur3: "Make sure the URL starts with https://i.imgur.com/ and ends in .png, .jpg or .webp, then paste it above.",
+    pasoImgur1: "Click Open Imgur and upload your script cover or Roblox game screenshot.",
+    pasoImgur2: "Once uploaded, long-press the image (mobile) or right-click (PC) and choose Copy image address.",
+    pasoImgur3: "Make sure the link starts with https://i.imgur.com/ and ends in .png, .jpg or .webp, then paste it above.",
     lblCodigo: "Lua / Luau Code",
-    phCodigo: "Paste your code here...",
     minificar: "Minify Lua",
-    minificadoOk: "Code minified successfully.",
-    minificadoVacio: "Paste Lua/Luau code first to minify.",
+    phCodigo: "Paste your code here...",
     lblAntiNav: "Anti-browser protection (blocks Chrome/Edge on /raw/)",
     btnSubir: "Save code & create link",
-    btnGuardarCambios: "Save changes on same link",
+    btnGuardarCambios: "Save changes",
     tusCodigos: "Your scripts",
     phBuscar: "Search by name or link...",
-    sinScripts: "You have not saved any scripts yet.",
-    sinCoincidencias: "No scripts match your search.",
     titOfuscar: "Obfuscate Code",
-    subOfuscar: "Choose your protection level; the output runs identically to the original.",
+    subOfuscar: "Choose the protection level; the resulting script runs just like the original.",
     lblNivel: "Obfuscation level",
     optN1: "Level 1 - Fast (Free)",
-    optN2: "Level 2 - Dual layer + decoys (Pro)",
+    optN2: "Level 2 - Double layer + decoys (Pro)",
     optN3: "Level 3 - Multi-layer + expiration date (Pro)",
     lblFecha: "Script expiration date",
-    lblPlaceId: "Lock to specific game (optional PlaceId)",
-    phPlaceId: "Ex: 2753915549 (leave blank for any game)",
+    lblPlaceId: "Lock to a specific game (optional PlaceId)",
+    phPlaceId: "Ex: 2753915549 (leave empty for any game)",
     lblOriginal: "Original code",
     btnOfuscar: "Obfuscate code",
     ofuVacio: "Your obfuscated code will appear here...",
     crearLinkRaw: "Create raw link",
     titPro: "Pro Plan (24 Hours Free)",
-    subPro: "Complete one quick LootLabs link to unlock all Pro features for 24 hours.",
-    avisoAdblock: "Disable your ad blocker (AdBlock, Brave Shields, or Private DNS) before continuing, otherwise LootLabs will load as a blank page.",
+    subPro: "Complete a quick LootLabs link to unlock all Pro features for 24 hours.",
+    avisoAdblock: "Disable your ad blocker (AdBlock, Brave Shields, or private DNS) before continuing or the LootLabs page will load blank.",
     estadoActual: "Current status",
-    planGratis: "Free Plan",
-    gratis: "Free",
     btnDesbloquearPro: "Unlock Pro 24h",
-    btnRenovarPro: "Renew Pro 24h",
+    renovarPro: "Renew Pro +24h",
     thFuncion: "Feature",
     thGratis: "Free",
     fScripts: "Cloud scripts",
     gScripts: "Up to 10",
     pScripts: "Unlimited",
-    fPeso: "Max file size",
+    fPeso: "Max size",
     fEditar: "Edit without changing link",
+    no: "No",
+    si: "Yes",
     fPausar: "Enable / Pause script",
     fCustom: "Custom /raw/ link",
     fAntiNav: "Anti-browser protection",
@@ -271,60 +280,64 @@ const textos = {
     fOfu: "Obfuscator Level 2/3 + PlaceId",
     gOfu: "Level 1 only",
     pOfu: "All + PlaceId",
-    si: "Yes",
-    no: "No",
-    notaPie: "LoadstringGenerator is an independent tool for hosting, formatting, and obfuscating Lua/Luau scripts. Not affiliated with or endorsed by Roblox Corporation.",
-    ejecuciones: "runs",
+    abuso: "Report Abuse / DMCA",
+    notaPie: "LoadstringGenerator is an independent tool for hosting, formatting, and obfuscating Lua/Luau scripts. It is not affiliated with, associated with, or endorsed by Roblox Corporation.",
+    planGratis: "Free Plan",
+    planGratisMini: "Free",
+    planProActivo: "Pro Plan Active",
+    esperandoLoot: "Activating Pro Plan...",
+    proActivado: "Pro Plan activated for 24 hours!",
+    abriendoLoot: "Opening LootLabs...",
+    linkInvalido: "Paste a valid link starting with http:// or https://",
+    pegaCodigo: "Write or paste Lua code before continuing.",
+    subiendo: "Uploading script...",
+    guardandoCambios: "Saving changes...",
+    subidoOk: "Script saved and ready to use.",
+    actualizadoOk: "Script updated without changing the link.",
+    editandoEnlace: "Editing link: /raw/",
+    sinScripts: "You don't have any cloud scripts saved yet.",
+    sinResultados: "No scripts matched your search.",
+    soloProEditar: "Editing without changing the link requires Pro Plan.",
+    soloProPausar: "Pausing or activating scripts requires Pro Plan.",
+    soloProAlias: "Custom links are exclusive to Pro Plan.",
+    soloProAntiNav: "Anti-browser protection is exclusive to Pro Plan.",
+    soloProNivel: "Levels 2 and 3 are exclusive to Pro Plan.",
+    soloProPlaceId: "PlaceId lock is exclusive to Pro Plan.",
+    fechaRequerida: "Pick a valid expiration date for Level 3.",
+    placeIdInvalido: "PlaceId must contain numbers only.",
+    minificadoOk: "Code minified successfully.",
+    ofuListo: "Code obfuscated successfully.",
+    keyFaltanDatos: "Fill in the valid key and the code/loadstring to execute.",
+    keyGeneradaOk: "Key System template generated successfully.",
+    confirmarBorrar: "Are you sure you want to permanently delete this script?",
     pausado: "Paused",
+    activo: "Active",
     pausar: "Pause",
     activar: "Enable",
-    compartir: "Share /s/",
-    codigo: "Code",
     editar: "Edit",
-    eliminar: "Delete",
-    cargandoTxt: "Loading...",
-    borrandoTxt: "Deleting...",
-    subiendoTxt: "Uploading...",
-    actualizandoTxt: "Updating...",
-    preparandoTxt: "Preparing link...",
-    esperandoLoot: "Waiting for LootLabs server confirmation...",
-    proActivado: "Pro Plan activated for 24 hours.",
-    errorPlaceId: "PlaceId must contain numbers only.",
-    errorPlaceIdPro: "PlaceId locking is a Pro Plan feature.",
-    errorImgur: "Cover must be a valid Imgur link (https://i.imgur.com/...).",
-    errorEditarPro: "Editing without changing the link is a Pro Plan feature.",
-    errorPausaPro: "Enabling or pausing scripts is a Pro Plan feature.",
-    scriptGuardado: "/raw/ link and /s/ share page created in the cloud.",
-    scriptActualizado: "Script updated without changing its link.",
-    scriptBorrado: "Script deleted from server.",
-    scriptPausadoOk: "Script temporarily paused.",
-    scriptActivadoOk: "Script enabled again.",
-    legalPrivacy: "<p><strong>1. Data collected:</strong> When signing in with Google via Firebase Authentication, we receive your name, email, profile photo, and UID. We do not use third-party ad cookies.</p><p><strong>2. Cloud storage:</strong> Scripts, optional Imgur cover URLs, and your script index are stored in Cloudflare Workers KV linked to your UID to sync across devices.</p><p><strong>3. Third parties:</strong> Data is processed by Google Firebase (auth), Cloudflare (hosting), and Imgur (if you link a cover). Pro unlock links open on LootLabs under their policies.</p><p><strong>4. Deletion:</strong> You can delete any script at any time using the Delete button.</p>",
-    legalTerms: "<p><strong>1. User responsibility:</strong> You are solely responsible for the code and cover images you store, obfuscate, and share through LoadstringGenerator.</p><p><strong>2. Prohibited content:</strong> Malware, account stealers, phishing, illegal content, or unauthorized copyrighted material are strictly prohibited.</p><p><strong>3. Limits & Pro Plan:</strong> Free allows up to 10 scripts and 100 KB per file; Pro unlocks higher limits for 24 hours after completing the official LootLabs link without bypassers.</p><p><strong>4. Public links:</strong> /raw/ and /s/ links are public; never store passwords or private data in scripts.</p>",
-    legalAbuse: "<p>If you find a <strong>/raw/</strong> or <strong>/s/</strong> link hosting malware, phishing, private data, or DMCA-protected material, report it for removal.</p><p><strong>Contact email:</strong> <a class='correo-modal' href='mailto:soporte.loadstring@gmail.com'>soporte.loadstring@gmail.com</a></p><p>Include the exact <code>/raw/...</code> or <code>/s/...</code> link and reason.</p>"
+    borrar: "Delete",
+    compartir: "Page",
+    ejecuciones: "runs",
+    cargandoScript: "Loading script...",
+    errorPortada: "Use a direct Imgur link (https://i.imgur.com/...).",
+    legalPrivacyTit: "Privacy Policy",
+    legalPrivacyHtml: "<p>LoadstringGenerator uses Firebase Authentication (Google Sign-In) solely to identify your account and link your scripts stored in Cloudflare Workers KV.</p><p>We do not sell or share your email address with third parties. You can delete any of your scripts at any time from the Save tab.</p>",
+    legalTermsTit: "Terms of Use",
+    legalTermsHtml: "<p>LoadstringGenerator is an independent tool for hosting, formatting, obfuscating Lua/Luau code, and generating key verification UIs.</p><p>You are responsible for the content you host. Uploading malware, phishing links, or illegal content is prohibited. We reserve the right to suspend or remove scripts that violate these rules.</p>",
+    legalAbuseTit: "Report Abuse / DMCA",
+    legalAbuseHtml: "<p>If you find a hosted script that infringes copyright or contains abusive material, send the exact link (<code>/raw/...</code> or <code>/s/...</code>) along with the reason to the site administrator for review and immediate removal.</p>"
   }
 };
 
-let idioma = localStorage.getItem(claveIdioma) || ((navigator.language || "").toLowerCase().startsWith("en") ? "en" : "es");
-let miCuenta = null;
-let dondeEstoy = "generar";
-let miLoadstring = "";
-let codigoOfuscado = "";
-let codigoKey = "";
-let esPro = false;
-let proHasta = 0;
-let editandoId = "";
-let misScripts = [];
-let misLocales = [];
-
-try {
-  misLocales = JSON.parse(localStorage.getItem(claveLocal) || "[]");
-} catch {
-  misLocales = [];
+function agarrar(id) {
+  return document.getElementById(id);
 }
 
-function agarrar(idCosa) {
-  return document.getElementById(idCosa);
+function detectarIdioma() {
+  let guardado = localStorage.getItem(claveIdioma);
+  if (guardado === "es" || guardado === "en") return guardado;
+  let nav = (navigator.language || "es").toLowerCase();
+  return nav.startsWith("es") ? "es" : "en";
 }
 
 function t(clave) {
@@ -333,98 +346,97 @@ function t(clave) {
 
 function aplicarIdioma() {
   document.documentElement.lang = idioma;
-  agarrar("btnIdioma").textContent = idioma === "es" ? "EN" : "ES";
+  let btnIdioma = agarrar("btnIdioma");
+  if (btnIdioma) btnIdioma.textContent = idioma === "es" ? "EN" : "ES";
+
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     let k = el.getAttribute("data-i18n");
-    if (el.id === "textoResultado" && miLoadstring) return;
-    if (el.id === "textoOfuscado" && codigoOfuscado) return;
-    if (el.id === "textoKeySalida" && codigoKey) return;
-    if (k && textos[idioma][k]) el.textContent = textos[idioma][k];
+    if (k && t(k)) el.textContent = t(k);
   });
+
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     let k = el.getAttribute("data-i18n-placeholder");
-    if (k && textos[idioma][k]) el.placeholder = textos[idioma][k];
+    if (k && t(k)) el.setAttribute("placeholder", t(k));
   });
-  agarrar("tituloFormGuardar").textContent = editandoId ? t("titEditar") : t("titGuardar");
-  agarrar("btnSubir").querySelector("span").textContent = editandoId ? t("btnGuardarCambios") : t("btnSubir");
-  pintarEstadoPro();
-  pintarLista();
-}
 
-agarrar("btnIdioma").addEventListener("click", () => {
-  idioma = idioma === "es" ? "en" : "es";
-  localStorage.setItem(claveIdioma, idioma);
-  aplicarIdioma();
-});
-
-function guardarLocal() {
-  localStorage.setItem(claveLocal, JSON.stringify(misLocales));
-}
-
-function avisar(idCaja, texto, salioBien) {
-  let caja = agarrar(idCaja);
-  caja.textContent = texto;
-  caja.classList.toggle("bien", Boolean(salioBien));
-  caja.hidden = false;
-  clearTimeout(caja._reloj);
-  if (salioBien) {
-    caja._reloj = setTimeout(() => {
-      caja.hidden = true;
-    }, 4500);
-  }
-}
-
-function copiar(texto, boton) {
-  if (!texto) return;
-  let span = boton.querySelector("span");
-  let textoAntes = span ? span.textContent : boton.textContent;
-
-  function listo() {
-    if (span) {
-      span.textContent = t("copiado");
-    } else {
-      boton.textContent = t("copiado");
+  if (editandoId) {
+    let tit = agarrar("tituloFormGuardar");
+    let txtEd = agarrar("textoEditando");
+    let btnSub = agarrar("btnSubir");
+    if (tit) tit.textContent = t("titEditar");
+    if (txtEd) txtEd.textContent = t("editandoEnlace") + editandoId;
+    if (btnSub) {
+      let sp = btnSub.querySelector("span");
+      if (sp) sp.textContent = t("btnGuardarCambios");
     }
-    setTimeout(() => {
-      if (span) {
-        span.textContent = textoAntes;
-      } else {
-        boton.textContent = textoAntes;
-      }
-    }, 1500);
   }
 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(texto).then(listo);
-  } else {
-    let temp = document.createElement("textarea");
-    temp.value = texto;
-    document.body.appendChild(temp);
-    temp.select();
-    document.execCommand("copy");
-    document.body.removeChild(temp);
-    listo();
+  pintarEstadoPro();
+  pintarListaScripts();
+}
+
+function avisar(idElemento, mensaje, ok = false) {
+  let el = agarrar(idElemento);
+  if (!el) return;
+  if (!mensaje) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
   }
+  el.textContent = mensaje;
+  el.classList.toggle("ok", Boolean(ok));
+  el.classList.toggle("error", !ok);
+  el.hidden = false;
+}
+
+function copiarTexto(texto, boton) {
+  if (!texto) return;
+  navigator.clipboard.writeText(texto).then(() => {
+    if (!boton) return;
+    let sp = boton.querySelector("span") || boton;
+    let orig = sp.textContent;
+    sp.textContent = t("copiado");
+    setTimeout(() => {
+      sp.textContent = orig;
+    }, 1400);
+  }).catch(() => {});
 }
 
 function descargarLua(nombre, contenido) {
-  if (!contenido) return;
-  let limpio = (nombre || "script").replace(/[^a-zA-Z0-9_-]/g, "_");
-  let archivo = new Blob([contenido], { type: "text/plain;charset=utf-8" });
-  let enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(archivo);
-  enlace.download = limpio + ".lua";
-  document.body.appendChild(enlace);
-  enlace.click();
-  document.body.removeChild(enlace);
-  setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+  let limpio = (nombre || "script").replace(/[^a-zA-Z0-9_-]/g, "_") + ".lua";
+  let blob = new Blob([contenido], { type: "text/plain;charset=utf-8" });
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = limpio;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function normalizarPortada(enlace) {
-  let texto = (enlace || "").trim();
-  if (!texto) return "";
+function escaparLua(str) {
+  return String(str || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, "")
+    .replace(/\n/g, "\\n");
+}
+
+function escaparHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizarPortadaImgur(valor) {
+  let txt = String(valor || "").trim();
+  if (!txt) return "";
   try {
-    let u = new URL(texto);
+    let u = new URL(txt);
     if (u.protocol !== "https:") return null;
     let host = u.hostname.toLowerCase();
     if (host === "i.imgur.com" && /\.(png|jpg|jpeg|webp|gif)$/i.test(u.pathname)) {
@@ -440,1129 +452,27 @@ function normalizarPortada(enlace) {
   }
 }
 
-function actualizarPreviewPortada() {
-  let valor = agarrar("cajaPortada").value.trim();
-  let limpio = normalizarPortada(valor);
-  let caja = agarrar("previewPortada");
-  let img = agarrar("imgPreviewPortada");
-  if (limpio) {
-    img.src = limpio;
-    caja.hidden = false;
-  } else {
-    img.removeAttribute("src");
-    caja.hidden = true;
-  }
-}
+function prepararCursor() {
+  let cursor = agarrar("miCursor");
+  if (!cursor || !window.matchMedia("(pointer: fine)").matches) return;
 
-agarrar("cajaPortada").addEventListener("input", actualizarPreviewPortada);
-agarrar("imgPreviewPortada").addEventListener("error", () => {
-  agarrar("previewPortada").hidden = true;
-});
-
-agarrar("btnTutorialImgur").addEventListener("click", () => {
-  let caja = agarrar("cajaTutorialImgur");
-  caja.hidden = !caja.hidden;
-});
-
-function minificarLua(codigo) {
-  let out = "";
-  let i = 0;
-  let n = codigo.length;
-  while (i < n) {
-    let ch = codigo[i];
-    if (ch === '"' || ch === "'") {
-      let q = ch;
-      out += ch;
-      i++;
-      while (i < n) {
-        let c = codigo[i];
-        out += c;
-        i++;
-        if (c === "\\" && i < n) {
-          out += codigo[i];
-          i++;
-        } else if (c === q) {
-          break;
-        }
-      }
-      continue;
-    }
-    if (ch === "[" && (codigo[i + 1] === "[" || codigo[i + 1] === "=")) {
-      let j = i + 1;
-      while (j < n && codigo[j] === "=") j++;
-      if (j < n && codigo[j] === "[") {
-        let eq = "=".repeat(j - i - 1);
-        let cierre = "]" + eq + "]";
-        let fin = codigo.indexOf(cierre, j + 1);
-        if (fin === -1) {
-          out += codigo.slice(i);
-          break;
-        }
-        out += codigo.slice(i, fin + cierre.length);
-        i = fin + cierre.length;
-        continue;
-      }
-    }
-    if (ch === "-" && codigo[i + 1] === "-") {
-      if (codigo[i + 2] === "[" && (codigo[i + 3] === "[" || codigo[i + 3] === "=")) {
-        let j = i + 3;
-        while (j < n && codigo[j] === "=") j++;
-        if (j < n && codigo[j] === "[") {
-          let eq = "=".repeat(j - i - 3);
-          let cierre = "]" + eq + "]";
-          let fin = codigo.indexOf(cierre, j + 1);
-          if (fin === -1) break;
-          i = fin + cierre.length;
-          continue;
-        }
-      }
-      while (i < n && codigo[i] !== "\n") i++;
-      continue;
-    }
-    out += ch;
-    i++;
-  }
-  return out
-    .split(/\r?\n/)
-    .map((linea) => linea.trim())
-    .filter((linea) => linea.length > 0)
-    .join("\n");
-}
-
-agarrar("btnMinificarGuardar").addEventListener("click", () => {
-  let campo = agarrar("cajaCodigo");
-  if (!campo.value.trim()) {
-    avisar("avisoGuardar", t("minificadoVacio"), false);
-    return;
-  }
-  campo.value = minificarLua(campo.value);
-  avisar("avisoGuardar", t("minificadoOk"), true);
-});
-
-agarrar("btnMinificarOfuscar").addEventListener("click", () => {
-  let campo = agarrar("cajaOriginal");
-  if (!campo.value.trim()) {
-    avisar("avisoOfuscar", t("minificadoVacio"), false);
-    return;
-  }
-  campo.value = minificarLua(campo.value);
-  avisar("avisoOfuscar", t("minificadoOk"), true);
-});
-
-function textoTiempoRestante() {
-  let falta = proHasta - Date.now();
-  if (falta <= 0) return t("planGratis");
-  let horas = Math.floor(falta / 3600000);
-  let mins = Math.floor((falta % 3600000) / 60000);
-  return (idioma === "en" ? "Pro active (" : "Pro activo (") + horas + "h " + mins + "m)";
-}
-
-function pintarEstadoPro() {
-  agarrar("insigniaPro").hidden = !(miCuenta && esPro);
-  let mini = agarrar("estadoPlanMini");
-  mini.textContent = esPro ? "PRO" : t("gratis");
-  mini.classList.toggle("pro", esPro);
-
-  agarrar("textoEstadoPro").textContent = esPro ? textoTiempoRestante() : t("planGratis");
-  agarrar("btnActivarPro").querySelector("span").textContent = esPro ? t("btnRenovarPro") : t("btnDesbloquearPro");
-}
-
-function pintarPantalla() {
-  agarrar("tabGenerar").classList.toggle("activa", dondeEstoy === "generar");
-  agarrar("tabGuardar").classList.toggle("activa", dondeEstoy === "guardar");
-  agarrar("tabOfuscar").classList.toggle("activa", dondeEstoy === "ofuscar");
-  agarrar("tabKey").classList.toggle("activa", dondeEstoy === "key");
-  agarrar("tabPro").classList.toggle("activa", dondeEstoy === "pro");
-
-  agarrar("panelGenerar").hidden = dondeEstoy !== "generar";
-  agarrar("panelKey").hidden = dondeEstoy !== "key";
-
-  if (dondeEstoy === "generar" || dondeEstoy === "key") {
-    agarrar("bloqueLogin").hidden = true;
-    agarrar("barraUsuario").hidden = true;
-    agarrar("panelGuardar").hidden = true;
-    agarrar("panelOfuscar").hidden = true;
-    agarrar("panelPro").hidden = true;
-    return;
-  }
-
-  if (!miCuenta) {
-    agarrar("bloqueLogin").hidden = false;
-    agarrar("barraUsuario").hidden = true;
-    agarrar("panelGuardar").hidden = true;
-    agarrar("panelOfuscar").hidden = true;
-    agarrar("panelPro").hidden = true;
-    return;
-  }
-
-  agarrar("bloqueLogin").hidden = true;
-  agarrar("barraUsuario").hidden = false;
-  agarrar("panelGuardar").hidden = dondeEstoy !== "guardar";
-  agarrar("panelOfuscar").hidden = dondeEstoy !== "ofuscar";
-  agarrar("panelPro").hidden = dondeEstoy !== "pro";
-  pintarEstadoPro();
-}
-
-function cambiarTab(cual) {
-  dondeEstoy = cual;
-  pintarPantalla();
-}
-
-agarrar("tabGenerar").addEventListener("click", () => cambiarTab("generar"));
-agarrar("tabGuardar").addEventListener("click", () => cambiarTab("guardar"));
-agarrar("tabOfuscar").addEventListener("click", () => cambiarTab("ofuscar"));
-agarrar("tabKey").addEventListener("click", () => cambiarTab("key"));
-agarrar("tabPro").addEventListener("click", () => cambiarTab("pro"));
-
-function armarLoadstring() {
-  let link = agarrar("cajaLink").value.trim();
-  let salida = agarrar("textoResultado");
-
-  if (!link) {
-    miLoadstring = "";
-    salida.textContent = t("ponLink");
-    salida.classList.remove("listo");
-    salida.classList.add("mal");
-    agarrar("btnCopiarLink").hidden = true;
-    agarrar("btnGuardarLink").hidden = true;
-    agarrar("cajaLink").focus();
-    return;
-  }
-
-  miLoadstring = `loadstring(game:HttpGet("${link.replace(/"/g, '\\"')}"))()`;
-  salida.textContent = miLoadstring;
-  salida.classList.remove("mal");
-  salida.classList.add("listo");
-  agarrar("btnCopiarLink").hidden = false;
-  agarrar("btnGuardarLink").hidden = false;
-}
-
-agarrar("btnGenerar").addEventListener("click", armarLoadstring);
-
-agarrar("btnArriba").addEventListener("click", () => {
-  cambiarTab("generar");
-  if (agarrar("cajaLink").value.trim()) {
-    armarLoadstring();
-  } else {
-    agarrar("cajaLink").focus();
-  }
-});
-
-agarrar("cajaLink").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") armarLoadstring();
-});
-
-agarrar("btnCopiarLink").addEventListener("click", function () {
-  copiar(miLoadstring, this);
-});
-
-agarrar("btnGuardarLink").addEventListener("click", function () {
-  if (!miLoadstring) return;
-  let nombre = "Loadstring #" + (misLocales.length + 1);
-  try {
-    nombre = "Loadstring - " + new URL(agarrar("cajaLink").value.trim()).hostname;
-  } catch {}
-  misLocales.unshift({
-    id: "loc_" + Date.now().toString(36),
-    titulo: nombre,
-    codigo: miLoadstring,
-    esLocal: true,
-    creadoEn: Date.now()
-  });
-  guardarLocal();
-  pintarLista();
-  let span = this.querySelector("span");
-  span.textContent = t("guardado");
-  setTimeout(() => {
-    span.textContent = t("guardar");
-  }, 1500);
-});
-
-function escaparLua(texto) {
-  return String(texto || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " ");
-}
-
-function construirPlantillaKey(estilo, titulo, link, llave, payload) {
-  const vars = [
-    'local KEY_TITLE = "' + escaparLua(titulo) + '"',
-    'local KEY_LINK = "' + escaparLua(link) + '"',
-    'local VALID_KEY = "' + escaparLua(llave) + '"'
-  ];
-
-  if (estilo === "windui") {
-    return vars.concat([
-      'local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()',
-      'local Window = WindUI:CreateWindow({',
-      '  Title = KEY_TITLE,',
-      '  Icon = "key",',
-      '  Author = "Key System",',
-      '  Folder = "LGKeySystem",',
-      '  Size = UDim2.fromOffset(480, 320),',
-      '  Theme = "Dark",',
-      '  KeySystem = {',
-      '    Key = { VALID_KEY },',
-      '    Note = "Get your key here: " .. KEY_LINK,',
-      '    URL = KEY_LINK,',
-      '    SaveKey = false,',
-      '  },',
-      '})',
-      'if Window then',
-      '  pcall(function() Window:Destroy() end)',
-      payload,
-      'end'
-    ]).join("\n");
-  }
-
-  if (estilo === "linoria") {
-    return vars.concat([
-      'local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/Library.lua"))()',
-      'local Window = Library:CreateWindow({',
-      '  Title = KEY_TITLE .. " | Key System",',
-      '  Center = true,',
-      '  AutoShow = true,',
-      '  TabPadding = 8,',
-      '  MenuFadeTime = 0.2',
-      '})',
-      'local Tab = Window:AddTab("Key System")',
-      'local GroupBox = Tab:AddLeftGroupbox("Authentication")',
-      'local enteredKey = ""',
-      'GroupBox:AddInput("KeyInput", {',
-      '  Default = "",',
-      '  Numeric = false,',
-      '  Finished = false,',
-      '  Text = "Enter Key",',
-      '  Placeholder = "Paste key here...",',
-      '  Callback = function(Value)',
-      '    enteredKey = Value',
-      '  end',
-      '})',
-      'GroupBox:AddButton({',
-      '  Text = "Get Key",',
-      '  Func = function()',
-      '    if setclipboard then setclipboard(KEY_LINK) end',
-      '    Library:Notify("Key link copied to clipboard!", 3)',
-      '  end',
-      '})',
-      'GroupBox:AddButton({',
-      '  Text = "Verify Key",',
-      '  Func = function()',
-      '    if enteredKey:match("^%s*(.-)%s*$") == VALID_KEY then',
-      '      Library:Notify("Key accepted!", 2)',
-      '      task.wait(0.2)',
-      '      Library:Unload()',
-      payload,
-      '    else',
-      '      Library:Notify("Invalid key! Click Get Key.", 3)',
-      '    end',
-      '  end',
-      '})'
-    ]).join("\n");
-  }
-
-  if (estilo === "rayfield") {
-    return vars.concat([
-      'local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()',
-      'local Window = Rayfield:CreateWindow({',
-      '  Name = KEY_TITLE,',
-      '  LoadingTitle = KEY_TITLE,',
-      '  LoadingSubtitle = "Key System",',
-      '  ConfigurationSaving = { Enabled = false },',
-      '  KeySystem = true,',
-      '  KeySettings = {',
-      '    Title = KEY_TITLE,',
-      '    Subtitle = "Key System",',
-      '    Note = "Get your key here: " .. KEY_LINK,',
-      '    FileName = "LGKeySystem",',
-      '    SaveKey = false,',
-      '    GrabKeyFromSite = false,',
-      '    Key = { VALID_KEY }',
-      '  }',
-      '})',
-      'if Window then',
-      '  pcall(function() Rayfield:Destroy() end)',
-      payload,
-      'end'
-    ]).join("\n");
-  }
-
-  return vars.concat([
-    'local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()',
-    'local Window = Fluent:CreateWindow({',
-    '  Title = KEY_TITLE,',
-    '  SubTitle = "Key System",',
-    '  TabWidth = 140,',
-    '  Size = UDim2.fromOffset(480, 300),',
-    '  Acrylic = true,',
-    '  Theme = "Dark",',
-    '  MinimizeKey = Enum.KeyCode.LeftControl',
-    '})',
-    'local Tab = Window:AddTab({ Title = "Key System", Icon = "key" })',
-    'local enteredKey = ""',
-    'Tab:AddInput("KeyInput", {',
-    '  Title = "Enter Key",',
-    '  Default = "",',
-    '  Placeholder = "Paste key here...",',
-    '  Numeric = false,',
-    '  Finished = false,',
-    '  Callback = function(Value)',
-    '    enteredKey = Value',
-    '  end',
-    '})',
-    'Tab:AddButton({',
-    '  Title = "Get Key",',
-    '  Description = "Copy key link to clipboard",',
-    '  Callback = function()',
-    '    if setclipboard then setclipboard(KEY_LINK) end',
-    '    Fluent:Notify({ Title = KEY_TITLE, Content = "Key link copied to clipboard!", Duration = 3 })',
-    '  end',
-    '})',
-    'Tab:AddButton({',
-    '  Title = "Verify Key",',
-    '  Description = "Check key and run script",',
-    '  Callback = function()',
-    '    if enteredKey:match("^%s*(.-)%s*$") == VALID_KEY then',
-    '      Fluent:Notify({ Title = KEY_TITLE, Content = "Key accepted!", Duration = 2 })',
-    '      task.wait(0.2)',
-    '      Fluent:Destroy()',
-    payload,
-    '    else',
-    '      Fluent:Notify({ Title = KEY_TITLE, Content = "Invalid key! Click Get Key.", Duration = 3 })',
-    '    end',
-    '  end',
-    '})',
-    'Window:SelectTab(1)'
-  ]).join("\n");
-}
-
-function generarKeySystem() {
-  let estilo = agarrar("selectKeyEstilo").value || "fluent";
-  let titulo = agarrar("cajaKeyTitulo").value.trim() || "LoadstringGenerator Hub";
-  let link = agarrar("cajaKeyLink").value.trim();
-  let llave = agarrar("cajaKeyValor").value.trim();
-  let payload = agarrar("cajaKeyScript").value.trim();
-  let salida = agarrar("textoKeySalida");
-
-  if (!link || !llave || !payload) {
-    codigoKey = "";
-    avisar("avisoKey", t("keyFaltanDatos"), false);
-    salida.textContent = t("keyVacio");
-    salida.classList.remove("listo");
-    salida.classList.add("mal");
-    agarrar("btnCopiarKey").hidden = true;
-    agarrar("btnBajarKey").hidden = true;
-    agarrar("btnOfuscarKey").hidden = true;
-    return;
-  }
-
-  codigoKey = construirPlantillaKey(estilo, titulo, link, llave, payload);
-
-  const nombresEstilo = {
-    fluent: "Fluent",
-    windui: "WindUI",
-    linoria: "LinoriaLib",
-    rayfield: "Rayfield"
-  };
-
-  salida.textContent = codigoKey;
-  salida.classList.remove("mal");
-  salida.classList.add("listo");
-  agarrar("btnCopiarKey").hidden = false;
-  agarrar("btnBajarKey").hidden = false;
-  agarrar("btnOfuscarKey").hidden = false;
-  avisar("avisoKey", t("keyListo") + " (" + (nombresEstilo[estilo] || estilo) + ")", true);
-}
-
-agarrar("btnGenerarKey").addEventListener("click", generarKeySystem);
-
-agarrar("btnCopiarKey").addEventListener("click", function () {
-  copiar(codigoKey, this);
-});
-
-agarrar("btnBajarKey").addEventListener("click", () => {
-  let estilo = agarrar("selectKeyEstilo").value || "fluent";
-  descargarLua("key_system_" + estilo + "_" + Date.now().toString().slice(-4), codigoKey);
-});
-
-agarrar("btnOfuscarKey").addEventListener("click", () => {
-  if (!codigoKey) return;
-  agarrar("cajaOriginal").value = codigoKey;
-  cambiarTab("ofuscar");
-  agarrar("cajaOriginal").focus();
-});
-
-async function entrarGoogle() {
-  let boton = agarrar("btnGoogle");
-  agarrar("errorLogin").hidden = true;
-  boton.disabled = true;
-
-  try {
-    await signInWithPopup(auth, google);
-  } catch (err) {
-    if (err.code === "auth/unauthorized-domain") {
-      avisar("errorLogin", "Agrega este dominio en Firebase Authorized domains.", false);
-    } else if (err.code === "auth/popup-blocked") {
-      avisar("errorLogin", "Permite ventanas emergentes para iniciar sesión.", false);
-    } else if (err.code !== "auth/popup-closed-by-user") {
-      avisar("errorLogin", "No se pudo entrar con Google.", false);
-    }
-  } finally {
-    boton.disabled = false;
-  }
-}
-
-agarrar("btnGoogle").addEventListener("click", entrarGoogle);
-agarrar("btnSalir").addEventListener("click", () => signOut(auth));
-
-async function jalarDeLaNube() {
-  if (!miCuenta) return;
-  try {
-    let token = await miCuenta.getIdToken();
-    let resp = await fetch(miApi + "/api/list", {
-      headers: { Authorization: "Bearer " + token }
-    });
-    if (!resp.ok) return;
-    let datos = await resp.json();
-    esPro = Boolean(datos.esPro);
-    proHasta = Number(datos.expiraEn || 0);
-    misScripts = Array.isArray(datos.scripts) ? datos.scripts : [];
-    pintarEstadoPro();
-    pintarLista();
-  } catch {}
-}
-
-async function pedirCodigoCompleto(cosa) {
-  if (cosa.codigo) return cosa.codigo;
-  let token = await miCuenta.getIdToken();
-  let resp = await fetch(miApi + "/api/script/" + encodeURIComponent(cosa.id), {
-    headers: { Authorization: "Bearer " + token }
-  });
-  let datos = await resp.json();
-  if (!resp.ok) throw new Error(datos.error || "No se pudo leer el código.");
-  cosa.codigo = datos.code;
-  cosa.portada = datos.portada || cosa.portada || "";
-  cosa.pausado = Boolean(datos.pausado);
-  return datos.code;
-}
-
-function cancelarEdicion() {
-  editandoId = "";
-  agarrar("bannerEdicion").hidden = true;
-  agarrar("tituloFormGuardar").textContent = t("titGuardar");
-  agarrar("grupoAlias").hidden = false;
-  agarrar("cajaNombre").value = "";
-  agarrar("cajaAlias").value = "";
-  agarrar("cajaPortada").value = "";
-  agarrar("cajaCodigo").value = "";
-  agarrar("checkAntiNav").checked = false;
-  actualizarPreviewPortada();
-  agarrar("btnSubir").querySelector("span").textContent = t("btnSubir");
-}
-
-agarrar("btnCancelarEdicion").addEventListener("click", cancelarEdicion);
-
-async function cargarParaEditar(cosa, boton) {
-  if (!esPro) {
-    avisar("avisoGuardar", t("errorEditarPro"), false);
-    return;
-  }
-  boton.disabled = true;
-  boton.textContent = t("cargandoTxt");
-  try {
-    let code = await pedirCodigoCompleto(cosa);
-    editandoId = cosa.id;
-    agarrar("bannerEdicion").hidden = false;
-    agarrar("textoEditando").textContent = "Edit: /raw/" + cosa.id;
-    agarrar("tituloFormGuardar").textContent = t("titEditar");
-    agarrar("grupoAlias").hidden = true;
-    agarrar("cajaNombre").value = cosa.titulo || "";
-    agarrar("cajaPortada").value = cosa.portada || "";
-    agarrar("cajaCodigo").value = code;
-    agarrar("checkAntiNav").checked = Boolean(cosa.antiNav);
-    actualizarPreviewPortada();
-    agarrar("btnSubir").querySelector("span").textContent = t("btnGuardarCambios");
-    agarrar("cajaCodigo").focus();
-  } catch (err) {
-    avisar("avisoGuardar", err.message, false);
-  } finally {
-    boton.disabled = false;
-    boton.textContent = t("editar");
-  }
-}
-
-async function alternarPausa(cosa, boton) {
-  if (!esPro) {
-    avisar("avisoGuardar", t("errorPausaPro"), false);
-    return;
-  }
-  boton.disabled = true;
-  try {
-    let token = await miCuenta.getIdToken();
-    let resp = await fetch(miApi + "/api/toggle/" + encodeURIComponent(cosa.id), {
-      method: "POST",
-      headers: { Authorization: "Bearer " + token }
-    });
-    let datos = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(datos.error || "Error");
-    cosa.pausado = Boolean(datos.pausado);
-    pintarLista();
-    avisar("avisoGuardar", cosa.pausado ? t("scriptPausadoOk") : t("scriptActivadoOk"), true);
-  } catch (err) {
-    avisar("avisoGuardar", err.message, false);
-    boton.disabled = false;
-  }
-}
-
-async function borrarCosa(cosa, boton) {
-  if (cosa.esLocal) {
-    misLocales = misLocales.filter((x) => x.id !== cosa.id);
-    guardarLocal();
-    pintarLista();
-    return;
-  }
-  if (!miCuenta) return;
-  boton.disabled = true;
-  boton.textContent = t("borrandoTxt");
-  try {
-    let token = await miCuenta.getIdToken();
-    let resp = await fetch(miApi + "/api/delete/" + encodeURIComponent(cosa.id), {
-      method: "DELETE",
-      headers: { Authorization: "Bearer " + token }
-    });
-    if (!resp.ok) {
-      let info = await resp.json().catch(() => ({}));
-      throw new Error(info.error || "Error");
-    }
-    if (editandoId === cosa.id) cancelarEdicion();
-    misScripts = misScripts.filter((x) => x.id !== cosa.id);
-    pintarLista();
-    avisar("avisoGuardar", t("scriptBorrado"), true);
-  } catch (err) {
-    boton.disabled = false;
-    boton.textContent = t("eliminar");
-    avisar("avisoGuardar", err.message, false);
-  }
-}
-
-function pintarLista() {
-  let caja = agarrar("listaScripts");
-  let filtro = (agarrar("cajaBuscar").value || "").trim().toLowerCase();
-  let todos = misScripts.concat(misLocales);
-  let visibles = todos.filter((x) => {
-    if (!filtro) return true;
-    let tit = (x.titulo || "").toLowerCase();
-    let lnk = (x.loadstring || x.codigo || "").toLowerCase();
-    return tit.includes(filtro) || lnk.includes(filtro);
+  window.addEventListener("mousemove", (e) => {
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+    cursor.classList.add("visible");
   });
 
-  agarrar("totalScripts").textContent = String(todos.length);
-  caja.innerHTML = "";
-
-  if (visibles.length === 0) {
-    let vacio = document.createElement("p");
-    vacio.className = "vacio";
-    vacio.textContent = filtro ? t("sinCoincidencias") : t("sinScripts");
-    caja.appendChild(vacio);
-    return;
-  }
-
-  visibles.forEach((cosa) => {
-    let tarjeta = document.createElement("div");
-    tarjeta.className = "item-script";
-
-    if (cosa.portada) {
-      let img = document.createElement("img");
-      img.className = "item-portada";
-      img.src = cosa.portada;
-      img.alt = cosa.titulo || "Cover";
-      img.loading = "lazy";
-      tarjeta.appendChild(img);
-    }
-
-    let arriba = document.createElement("div");
-    arriba.className = "item-arriba";
-
-    let meta = document.createElement("div");
-    meta.className = "item-meta";
-
-    let tit = document.createElement("span");
-    tit.className = "item-titulo";
-    tit.textContent = cosa.titulo || "Script";
-    meta.appendChild(tit);
-
-    if (!cosa.esLocal) {
-      let nube = document.createElement("span");
-      nube.className = "badge-mini azul";
-      nube.textContent = cosa.personalizado ? "Custom" : "Cloud";
-      meta.appendChild(nube);
-
-      if (cosa.pausado) {
-        let pBadge = document.createElement("span");
-        pBadge.className = "badge-mini rojo";
-        pBadge.textContent = t("pausado");
-        meta.appendChild(pBadge);
-      }
-
-      if (cosa.antiNav) {
-        let prot = document.createElement("span");
-        prot.className = "badge-mini";
-        prot.textContent = "Anti-Nav";
-        meta.appendChild(prot);
-      }
-
-      let stats = document.createElement("span");
-      stats.className = "badge-mini";
-      stats.textContent = esPro ? (cosa.vistas || 0) + " " + t("ejecuciones") : "Stats (Pro)";
-      meta.appendChild(stats);
-    } else {
-      let loc = document.createElement("span");
-      loc.className = "badge-mini";
-      loc.textContent = "Local";
-      meta.appendChild(loc);
-    }
-
-    let fec = document.createElement("span");
-    fec.className = "item-fecha";
-    fec.textContent = cosa.creadoEn ? new Date(cosa.creadoEn).toLocaleDateString(idioma === "en" ? "en-US" : "es-ES", { day: "2-digit", month: "short" }) : "";
-
-    arriba.appendChild(meta);
-    arriba.appendChild(fec);
-
-    let vista = document.createElement("pre");
-    vista.className = "item-codigo";
-    vista.textContent = cosa.loadstring || cosa.codigo || "";
-
-    let fila = document.createElement("div");
-    fila.className = "fila-botones";
-
-    if (cosa.loadstring) {
-      let bLoad = document.createElement("button");
-      bLoad.type = "button";
-      bLoad.className = "btn-azul btn-mini";
-      bLoad.textContent = "Loadstring";
-      bLoad.addEventListener("click", () => copiar(cosa.loadstring, bLoad));
-      fila.appendChild(bLoad);
-
-      let bShare = document.createElement("button");
-      bShare.type = "button";
-      bShare.className = "btn-gris";
-      bShare.textContent = t("compartir");
-      bShare.addEventListener("click", () => copiar(cosa.shareUrl || miApi + "/s/" + cosa.id, bShare));
-      fila.appendChild(bShare);
-
-      let bCod = document.createElement("button");
-      bCod.type = "button";
-      bCod.className = "btn-gris";
-      bCod.textContent = t("codigo");
-      bCod.addEventListener("click", async () => {
-        try {
-          let code = await pedirCodigoCompleto(cosa);
-          copiar(code, bCod);
-        } catch (err) {
-          avisar("avisoGuardar", err.message, false);
-        }
-      });
-      fila.appendChild(bCod);
-
-      let bPausa = document.createElement("button");
-      bPausa.type = "button";
-      bPausa.className = cosa.pausado ? "btn-ambar" : "btn-gris";
-      bPausa.textContent = cosa.pausado ? t("activar") : t("pausar");
-      bPausa.addEventListener("click", () => alternarPausa(cosa, bPausa));
-      fila.appendChild(bPausa);
-
-      let bEdit = document.createElement("button");
-      bEdit.type = "button";
-      bEdit.className = "btn-gris";
-      bEdit.textContent = t("editar");
-      bEdit.addEventListener("click", () => cargarParaEditar(cosa, bEdit));
-      fila.appendChild(bEdit);
-
-      let bLua = document.createElement("button");
-      bLua.type = "button";
-      bLua.className = "btn-gris";
-      bLua.textContent = ".lua";
-      bLua.addEventListener("click", async () => {
-        try {
-          let code = await pedirCodigoCompleto(cosa);
-          descargarLua(cosa.titulo, code);
-        } catch (err) {
-          avisar("avisoGuardar", err.message, false);
-        }
-      });
-      fila.appendChild(bLua);
-    } else {
-      let bCop = document.createElement("button");
-      bCop.type = "button";
-      bCop.className = "btn-azul btn-mini";
-      bCop.textContent = t("copiar");
-      bCop.addEventListener("click", () => copiar(cosa.codigo, bCop));
-      fila.appendChild(bCop);
-
-      let bLua = document.createElement("button");
-      bLua.type = "button";
-      bLua.className = "btn-gris";
-      bLua.textContent = ".lua";
-      bLua.addEventListener("click", () => descargarLua(cosa.titulo, cosa.codigo));
-      fila.appendChild(bLua);
-    }
-
-    let bBorrar = document.createElement("button");
-    bBorrar.type = "button";
-    bBorrar.className = "btn-rojo";
-    bBorrar.textContent = t("eliminar");
-    bBorrar.addEventListener("click", () => borrarCosa(cosa, bBorrar));
-    fila.appendChild(bBorrar);
-
-    tarjeta.appendChild(arriba);
-    tarjeta.appendChild(vista);
-    tarjeta.appendChild(fila);
-    caja.appendChild(tarjeta);
-  });
-}
-
-agarrar("cajaBuscar").addEventListener("input", pintarLista);
-
-async function subirOEditar() {
-  if (!miCuenta) {
-    avisar("avisoGuardar", t("titLogin"), false);
-    return;
-  }
-
-  let titulo = agarrar("cajaNombre").value.trim();
-  let alias = agarrar("cajaAlias").value.trim();
-  let portadaRaw = agarrar("cajaPortada").value.trim();
-  let codigo = agarrar("cajaCodigo").value.trim();
-  let antiNav = agarrar("checkAntiNav").checked;
-
-  let portada = "";
-  if (portadaRaw) {
-    let limpia = normalizarPortada(portadaRaw);
-    if (!limpia) {
-      avisar("avisoGuardar", t("errorImgur"), false);
-      return;
-    }
-    portada = limpia;
-  }
-
-  if (!titulo || !codigo) {
-    avisar("avisoGuardar", t("phNombre") + " / " + t("phCodigo"), false);
-    return;
-  }
-
-  let boton = agarrar("btnSubir");
-  boton.disabled = true;
-  boton.querySelector("span").textContent = editandoId ? t("actualizandoTxt") : t("subiendoTxt");
-
-  try {
-    let token = await miCuenta.getIdToken();
-    let urlFinal = editandoId ? miApi + "/api/update/" + encodeURIComponent(editandoId) : miApi + "/api/save";
-    let metodo = editandoId ? "PUT" : "POST";
-
-    let resp = await fetch(urlFinal, {
-      method: metodo,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + token
-      },
-      body: JSON.stringify({ title: titulo, code: codigo, alias, antiNav, portada })
-    });
-
-    let datos = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(datos.error || "Error");
-
-    if (editandoId) {
-      misScripts = misScripts.map((x) => (x.id === editandoId ? { ...x, titulo, antiNav, portada, codigo } : x));
-      cancelarEdicion();
-      pintarLista();
-      avisar("avisoGuardar", t("scriptActualizado"), true);
-    } else {
-      let itemNuevo = { ...datos.item, codigo };
-      misScripts.unshift(itemNuevo);
-      agarrar("cajaNombre").value = "";
-      agarrar("cajaAlias").value = "";
-      agarrar("cajaPortada").value = "";
-      agarrar("cajaCodigo").value = "";
-      agarrar("checkAntiNav").checked = false;
-      actualizarPreviewPortada();
-      pintarLista();
-      avisar("avisoGuardar", t("scriptGuardado"), true);
-    }
-  } catch (err) {
-    avisar("avisoGuardar", err.message || "Error", false);
-  } finally {
-    boton.disabled = false;
-    boton.querySelector("span").textContent = editandoId ? t("btnGuardarCambios") : t("btnSubir");
-  }
-}
-
-agarrar("btnSubir").addEventListener("click", subirOEditar);
-
-async function pedirPro() {
-  if (!miCuenta) return;
-  let boton = agarrar("btnActivarPro");
-  boton.disabled = true;
-  boton.querySelector("span").textContent = t("preparandoTxt");
-  try {
-    let token = await miCuenta.getIdToken();
-    let resp = await fetch(miApi + "/api/pro/iniciar", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + token }
-    });
-    let datos = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(datos.error || "Error");
-    window.location.href = datos.url;
-  } catch (err) {
-    avisar("avisoPro", err.message, false);
-    boton.disabled = false;
-    pintarEstadoPro();
-  }
-}
-
-async function canjearProSiVuelve() {
-  let params = new URLSearchParams(window.location.search);
-  if (!params.has("desbloquear") || !miCuenta) return;
-
-  cambiarTab("pro");
-  avisar("avisoPro", t("esperandoLoot"), true);
-
-  try {
-    let token = await miCuenta.getIdToken();
-    for (let intento = 0; intento < 4; intento++) {
-      let resp = await fetch(miApi + "/api/pro/canjear", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: "{}"
-      });
-      let datos = await resp.json().catch(() => ({}));
-
-      if (resp.status === 200 && datos.esPro) {
-        esPro = true;
-        proHasta = Number(datos.expiraEn || 0);
-        window.history.replaceState({}, "", window.location.pathname);
-        pintarEstadoPro();
-        await jalarDeLaNube();
-        avisar("avisoPro", t("proActivado"), true);
-        return;
-      }
-
-      if (resp.status === 202 || datos.esperando) {
-        if (intento < 3) {
-          await new Promise((r) => setTimeout(r, 2500));
-          continue;
-        }
-        throw new Error(datos.error || "LootLabs error");
-      }
-
-      throw new Error(datos.error || "Error");
-    }
-  } catch (err) {
-    window.history.replaceState({}, "", window.location.pathname);
-    avisar("avisoPro", err.message, false);
-  }
-}
-
-agarrar("btnActivarPro").addEventListener("click", pedirPro);
-
-agarrar("selectNivel").addEventListener("change", () => {
-  agarrar("grupoFecha").hidden = agarrar("selectNivel").value !== "3";
-});
-
-function nombreLoco(usados) {
-  let letras = "Il1O0_";
-  let nombre = "";
-  do {
-    nombre = "_";
-    for (let i = 0; i < 8; i++) {
-      nombre += letras[Math.floor(Math.random() * letras.length)];
-    }
-  } while (usados.has(nombre));
-  usados.add(nombre);
-  return nombre;
-}
-
-function envolverCapa(codigo, conSenuelos) {
-  let bytes = new TextEncoder().encode(codigo);
-  let llaves = [];
-  for (let i = 0; i < 14; i++) {
-    llaves.push(Math.floor(Math.random() * 210) + 20);
-  }
-  let salto = Math.floor(Math.random() * 180) + 19;
-
-  let bloque = "";
-  for (let i = 0; i < bytes.length; i++) {
-    let k = llaves[i % llaves.length];
-    let paso = ((i % 251) * salto) % 256;
-    let cifrado = (bytes[i] + k + paso) % 256;
-    bloque += "\\" + String(cifrado).padStart(3, "0");
-  }
-
-  let claveTexto = "";
-  for (let i = 0; i < llaves.length; i++) {
-    claveTexto += "\\" + String(llaves[i]).padStart(3, "0");
-  }
-
-  let usados = new Set();
-  let v = [];
-  for (let i = 0; i < 13; i++) {
-    v.push(nombreLoco(usados));
-  }
-
-  let trampa = "";
-  if (conSenuelos) {
-    let a = Math.floor(Math.random() * 80) + 11;
-    let b = Math.floor(Math.random() * 70) + 13;
-    let c = Math.floor(Math.random() * 19) + 7;
-    trampa = "local " + v[11] + "=(" + a + "*" + b + ")%" + c + ";if " + v[11] + "==" + (c + 5) + " then return nil end;local " + v[12] + '="' + nombreLoco(usados) + '";';
-  }
-
-  return (
-    "return(function(" + v[0] + "," + v[1] + "," + v[2] + ")" +
-    trampa +
-    "local " + v[3] + "," + v[4] + "," + v[5] + "," + v[6] + "=string.byte,string.char,table.concat,loadstring or load;" +
-    "local " + v[7] + "," + v[8] + "={},#" + v[1] + ";" +
-    "for " + v[9] + "=1,#" + v[0] + " do " +
-    v[7] + "[" + v[9] + "]=" + v[4] + "((" + v[3] + "(" + v[0] + "," + v[9] + ")-" +
-    v[3] + "(" + v[1] + ",((" + v[9] + "-1)%" + v[8] + ")+1)-((((" + v[9] + "-1)%251)*" + v[2] + ")%256)+512)%256)" +
-    "end;" +
-    "local " + v[10] + "=" + v[6] + "(" + v[5] + "(" + v[7] + "));" +
-    "if " + v[10] + " then return " + v[10] + "()end end)" +
-    '("' + bloque + '","' + claveTexto + '",' + salto + ")"
-  );
-}
-
-function ofuscarTodo() {
-  if (!miCuenta) {
-    avisar("avisoOfuscar", t("titLogin"), false);
-    return;
-  }
-
-  let nivel = agarrar("selectNivel").value;
-  let original = agarrar("cajaOriginal").value.trim();
-  let placeId = agarrar("cajaPlaceId").value.trim();
-  let salida = agarrar("textoOfuscado");
-
-  if (!original) {
-    codigoOfuscado = "";
-    salida.textContent = t("minificadoVacio");
-    salida.classList.remove("listo");
-    salida.classList.add("mal");
-    agarrar("btnCopiarOfuscado").hidden = true;
-    agarrar("btnEnviarGuardar").hidden = true;
-    agarrar("btnBajarOfuscado").hidden = true;
-    return;
-  }
-
-  if ((nivel === "2" || nivel === "3") && !esPro) {
-    avisar("avisoOfuscar", "Pro Plan required.", false);
-    return;
-  }
-
-  if (placeId) {
-    if (!esPro) {
-      avisar("avisoOfuscar", t("errorPlaceIdPro"), false);
-      return;
-    }
-    if (!/^\d+$/.test(placeId)) {
-      avisar("avisoOfuscar", t("errorPlaceId"), false);
-      return;
-    }
-  }
-
-  let base = original;
-  if (placeId) {
-    base = 'if game and game.PlaceId and game.PlaceId~=' + placeId + ' then error("Unsupported Roblox game.") return end\n' + base;
-  }
-  if (nivel === "3") {
-    let fecha = agarrar("cajaFecha").value;
-    if (!fecha) {
-      avisar("avisoOfuscar", t("lblFecha"), false);
-      return;
-    }
-    let limite = Math.floor(new Date(fecha + "T23:59:59Z").getTime() / 1000);
-    base = 'if os and os.time and os.time()>' + limite + ' then error("This script has expired.") return end\n' + base;
-  }
-
-  if (nivel === "1") {
-    codigoOfuscado = envolverCapa(base, false);
-  } else {
-    codigoOfuscado = envolverCapa(envolverCapa(base, true), true);
-  }
-
-  salida.textContent = codigoOfuscado;
-  salida.classList.remove("mal");
-  salida.classList.add("listo");
-  agarrar("btnCopiarOfuscado").hidden = false;
-  agarrar("btnEnviarGuardar").hidden = false;
-  agarrar("btnBajarOfuscado").hidden = false;
-  avisar("avisoOfuscar", "OK (Nivel " + nivel + ")", true);
-}
-
-agarrar("btnOfuscar").addEventListener("click", ofuscarTodo);
-
-agarrar("btnCopiarOfuscado").addEventListener("click", function () {
-  copiar(codigoOfuscado, this);
-});
-
-agarrar("btnBajarOfuscado").addEventListener("click", () => {
-  descargarLua("ofuscado_" + Date.now().toString().slice(-4), codigoOfuscado);
-});
-
-agarrar("btnEnviarGuardar").addEventListener("click", () => {
-  if (!codigoOfuscado) return;
-  cancelarEdicion();
-  agarrar("cajaCodigo").value = codigoOfuscado;
-  agarrar("cajaNombre").value = "Ofuscado_" + Date.now().toString().slice(-4);
-  cambiarTab("guardar");
-  agarrar("cajaNombre").focus();
-});
-
-function abrirLegal(tipo) {
-  let mapa = {
-    privacy: [t("privacidad"), t("legalPrivacy")],
-    terms: [t("terminos"), t("legalTerms")],
-    abuse: [t("abuso"), t("legalAbuse")]
-  };
-  let info = mapa[tipo];
-  if (!info) return;
-  agarrar("tituloModal").textContent = info[0];
-  agarrar("cuerpoModal").innerHTML = info[1];
-  agarrar("ventanaLegal").hidden = false;
-}
-
-document.querySelectorAll("[data-modal]").forEach((boton) => {
-  boton.addEventListener("click", () => abrirLegal(boton.dataset.modal));
-});
-
-agarrar("btnCerrarModal").addEventListener("click", () => {
-  agarrar("ventanaLegal").hidden = true;
-});
-
-agarrar("ventanaLegal").addEventListener("click", (e) => {
-  if (e.target === agarrar("ventanaLegal")) agarrar("ventanaLegal").hidden = true;
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !agarrar("ventanaLegal").hidden) agarrar("ventanaLegal").hidden = true;
-});
-
-function ponerCursor() {
-  let bolita = agarrar("miCursor");
-  if (!bolita) return;
-
-  document.addEventListener("mousemove", (e) => {
-    let mitad = bolita.offsetWidth / 2;
-    bolita.style.transform = "translate3d(" + (e.clientX - mitad) + "px," + (e.clientY - mitad) + "px,0)";
-    bolita.classList.add("visible");
-    let tocado = e.target && e.target.closest("button, a, input, textarea, select, label");
-    bolita.classList.toggle("encima", Boolean(tocado));
+  document.addEventListener("mouseleave", () => {
+    cursor.classList.remove("visible");
   });
 
-  document.addEventListener("mousedown", () => bolita.classList.add("clic"));
-  document.addEventListener("mouseup", () => bolita.classList.remove("clic"));
-  document.addEventListener("mouseleave", () => bolita.classList.remove("visible"));
+  document.addEventListener("mouseover", (e) => {
+    let interactivo = e.target.closest("button, a, input, textarea, select, label, .tarjeta-script");
+    cursor.classList.toggle("activo", Boolean(interactivo));
+  });
+
+  document.addEventListener("mousedown", () => cursor.classList.add("click"));
+  document.addEventListener("mouseup", () => cursor.classList.remove("click"));
 }
 
 function iniciarEfectoPolvo(pantalla) {
@@ -1816,18 +726,993 @@ function prepararPantallaCarga() {
   });
 }
 
-onAuthStateChanged(auth, async (u) => {
-  miCuenta = u;
-  if (u) {
-    agarrar("nombreUsuario").textContent = u.displayName || "Usuario";
-    agarrar("correoUsuario").textContent = u.email || "";
-    if (u.photoURL) {
-      agarrar("fotoUsuario").src = u.photoURL;
-      agarrar("fotoUsuario").hidden = false;
-    } else {
-      agarrar("fotoUsuario").hidden = true;
+function cambiarTab(nombre) {
+  tabActual = nombre;
+  let tabs = {
+    generar: agarrar("tabGenerar"),
+    guardar: agarrar("tabGuardar"),
+    ofuscar: agarrar("tabOfuscar"),
+    key: agarrar("tabKey"),
+    pro: agarrar("tabPro")
+  };
+
+  Object.entries(tabs).forEach(([k, btn]) => {
+    if (btn) btn.classList.toggle("activa", k === nombre);
+  });
+
+  let requiereCuenta = nombre === "guardar" || nombre === "ofuscar" || nombre === "pro";
+
+  agarrar("panelGenerar").hidden = nombre !== "generar";
+  agarrar("panelKey").hidden = nombre !== "key";
+
+  if (requiereCuenta && !miCuenta) {
+    agarrar("bloqueLogin").hidden = false;
+    agarrar("barraUsuario").hidden = true;
+    agarrar("panelGuardar").hidden = true;
+    agarrar("panelOfuscar").hidden = true;
+    agarrar("panelPro").hidden = true;
+  } else {
+    agarrar("bloqueLogin").hidden = true;
+    agarrar("barraUsuario").hidden = !requiereCuenta || !miCuenta;
+    agarrar("panelGuardar").hidden = nombre !== "guardar";
+    agarrar("panelOfuscar").hidden = nombre !== "ofuscar";
+    agarrar("panelPro").hidden = nombre !== "pro";
+  }
+}
+
+function minificarLua(codigo) {
+  let src = String(codigo || "").replace(/\r\n/g, "\n");
+  let out = "";
+  let i = 0;
+  let n = src.length;
+
+  while (i < n) {
+    let ch = src[i];
+
+    if (ch === '"' || ch === "'") {
+      let quote = ch;
+      out += ch;
+      i++;
+      while (i < n) {
+        let c = src[i];
+        out += c;
+        if (c === "\\" && i + 1 < n) {
+          out += src[i + 1];
+          i += 2;
+          continue;
+        }
+        i++;
+        if (c === quote) break;
+      }
+      continue;
     }
-    pintarPantalla();
+
+    if (ch === "[" && (src[i + 1] === "[" || src[i + 1] === "=")) {
+      let m = src.slice(i).match(/^\[(=*)\[/);
+      if (m) {
+        let cierre = "]" + m[1] + "]";
+        let fin = src.indexOf(cierre, i + m[0].length);
+        if (fin !== -1) {
+          out += src.slice(i, fin + cierre.length);
+          i = fin + cierre.length;
+          continue;
+        }
+      }
+    }
+
+    if (ch === "-" && src[i + 1] === "-") {
+      let m = src.slice(i + 2).match(/^\[(=*)\[/);
+      if (m) {
+        let cierre = "]" + m[1] + "]";
+        let fin = src.indexOf(cierre, i + 2 + m[0].length);
+        if (fin !== -1) {
+          i = fin + cierre.length;
+        } else {
+          i = n;
+        }
+        continue;
+      } else {
+        while (i < n && src[i] !== "\n") i++;
+        continue;
+      }
+    }
+
+    out += ch;
+    i++;
+  }
+
+  return out
+    .split("\n")
+    .map((linea) => linea.trim())
+    .filter((linea) => linea.length > 0)
+    .join("\n");
+}
+
+function nombreVarAleatorio(prefijo = "_0x") {
+  let chars = "abcdef0123456789";
+  let res = prefijo;
+  for (let i = 0; i < 6; i++) {
+    res += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return res;
+}
+
+function codificarCapaXor(codigo) {
+  let bytes = new TextEncoder().encode(codigo);
+  let clave = Math.floor(Math.random() * 200) + 23;
+  let arr = [];
+  for (let i = 0; i < bytes.length; i++) {
+    let k = (clave + (i * 7)) % 256;
+    arr.push((bytes[i] ^ k) & 255);
+  }
+  let vArr = nombreVarAleatorio("_d");
+  let vKey = nombreVarAleatorio("_k");
+  let vBuf = nombreVarAleatorio("_b");
+  let vIdx = nombreVarAleatorio("_i");
+  let vVal = nombreVarAleatorio("_v");
+  let vXor = nombreVarAleatorio("_x");
+
+  return (
+    `local ${vArr}={${arr.join(",")}};` +
+    `local ${vKey}=${clave};` +
+    `local ${vBuf}={};` +
+    `local function ${vXor}(a,b) local r,p=0,1 while a>0 or b>0 do local ra,rb=a%2,b%2 if ra~=rb then r=r+p end a=(a-ra)/2 b=(b-rb)/2 p=p*2 end return r end ` +
+    `for ${vIdx}=1,#${vArr} do local ${vVal}=${vXor}(${vArr}[${vIdx}],(${vKey}+((${vIdx}-1)*7))%256) ${vBuf}[${vIdx}]=string.char(${vVal}) end ` +
+    `local _f=loadstring(table.concat(${vBuf})) if _f then _f() end`
+  );
+}
+
+function generarSenuelo() {
+  let a = nombreVarAleatorio("_s");
+  let b = nombreVarAleatorio("_t");
+  let n1 = Math.floor(Math.random() * 900) + 100;
+  let n2 = Math.floor(Math.random() * 900) + 100;
+  return `local ${a}=function(${b}) return (${b} or ${n1})*${n2} end;`;
+}
+
+function ofuscarCodigo(codigo, nivel, fechaLimite, placeId) {
+  let cuerpo = codigo;
+
+  if (placeId) {
+    cuerpo = `if game.PlaceId ~= ${placeId} then return error("Unauthorized PlaceId") end\n` + cuerpo;
+  }
+
+  if (nivel === "3" && fechaLimite) {
+    let ts = Math.floor(new Date(fechaLimite + "T23:59:59Z").getTime() / 1000);
+    if (!Number.isNaN(ts)) {
+      cuerpo = `if os.time() > ${ts} then return error("Script expired") end\n` + cuerpo;
+    }
+  }
+
+  let capa1 = codificarCapaXor(cuerpo);
+  if (nivel === "1") {
+    return capa1;
+  }
+
+  if (nivel === "2") {
+    let conSenuelos = generarSenuelo() + capa1 + generarSenuelo();
+    let capa2 = codificarCapaXor(conSenuelos);
+    return generarSenuelo() + capa2;
+  }
+
+  let capa2 = codificarCapaXor(generarSenuelo() + capa1);
+  let capa3 = codificarCapaXor(generarSenuelo() + capa2 + generarSenuelo());
+  return generarSenuelo() + capa3;
+}
+
+function construirPlantillaKey(estilo, titulo, linkKey, llaveValida, scriptUsuario) {
+  let tituloEsc = escaparLua(titulo || "MyHub Key System");
+  let linkEsc = escaparLua(linkKey || "https://discord.gg/");
+  let keyEsc = escaparLua(llaveValida);
+  let payload = String(scriptUsuario || "").trim();
+
+  if (estilo === "windui") {
+    return `local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+    Title = "${tituloEsc}",
+    Icon = "key",
+    Author = "Key System",
+    Folder = "LG_KeySystem",
+    KeySystem = {
+        Key = { "${keyEsc}" },
+        Note = "Get your key from: ${linkEsc}",
+        URL = "${linkEsc}",
+        SaveKey = false
+    }
+})
+
+if Window and Window.Destroy then
+    Window:Destroy()
+end
+
+${payload}
+`;
+  }
+
+  if (estilo === "rayfield") {
+    return `local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "${tituloEsc}",
+    LoadingTitle = "${tituloEsc}",
+    LoadingSubtitle = "Key Verification",
+    ConfigurationSaving = {
+        Enabled = false
+    },
+    KeySystem = true,
+    KeySettings = {
+        Title = "${tituloEsc} | Key System",
+        Subtitle = "Key Verification",
+        Note = "Get Key: ${linkEsc}",
+        FileName = "LG_KeyFile",
+        SaveKey = false,
+        GrabKeyFromSite = false,
+        Key = { "${keyEsc}" }
+    }
+})
+
+Rayfield:Destroy()
+
+${payload}
+`;
+  }
+
+  if (estilo === "linoria") {
+    return `local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/Library.lua"))()
+
+local VALID_KEY = "${keyEsc}"
+local KEY_LINK = "${linkEsc}"
+local enteredKey = ""
+
+local Window = Library:CreateWindow({
+    Title = "${tituloEsc} | Key System",
+    Center = true,
+    AutoShow = true
+})
+
+local KeyTab = Window:AddTab("Key System")
+local KeyBox = KeyTab:AddLeftGroupbox("Verification")
+
+KeyBox:AddInput("KeyInput", {
+    Default = "",
+    Numeric = false,
+    Finished = false,
+    Text = "Enter Key",
+    Tooltip = "Paste your key here",
+    Placeholder = "Paste key...",
+    Callback = function(Value)
+        enteredKey = tostring(Value or "")
+    end
+})
+
+KeyBox:AddButton({
+    Text = "Get Key (Copy Link)",
+    Func = function()
+        if setclipboard then
+            setclipboard(KEY_LINK)
+            Library:Notify("Key link copied to clipboard!", 3)
+        else
+            Library:Notify("Key Link: " .. KEY_LINK, 5)
+        end
+    end
+})
+
+KeyBox:AddButton({
+    Text = "Verify Key",
+    Func = function()
+        if enteredKey == VALID_KEY then
+            Library:Notify("Key accepted! Loading script...", 2)
+            task.wait(0.3)
+            Library:Unload()
+${payload}
+        else
+            Library:Notify("Invalid key. Please try again.", 3)
+        end
+    end
+})
+`;
+  }
+
+  return `local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+
+local VALID_KEY = "${keyEsc}"
+local KEY_LINK = "${linkEsc}"
+local enteredKey = ""
+
+local Window = Fluent:CreateWindow({
+    Title = "${tituloEsc}",
+    SubTitle = "Key System",
+    TabWidth = 140,
+    Size = UDim2.fromOffset(480, 320),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
+})
+
+local Tabs = {
+    Main = Window:AddTab({ Title = "Key System", Icon = "key" })
+}
+
+Tabs.Main:AddInput("KeyInput", {
+    Title = "Enter Key",
+    Default = "",
+    Placeholder = "Paste your key here...",
+    Numeric = false,
+    Finished = false,
+    Callback = function(Value)
+        enteredKey = tostring(Value or "")
+    end
+})
+
+Tabs.Main:AddButton({
+    Title = "Get Key",
+    Description = "Copy the key link to clipboard",
+    Callback = function()
+        if setclipboard then
+            setclipboard(KEY_LINK)
+            Fluent:Notify({
+                Title = "${tituloEsc}",
+                Content = "Key link copied to clipboard!",
+                Duration = 3
+            })
+        else
+            Fluent:Notify({
+                Title = "${tituloEsc}",
+                Content = "Link: " .. KEY_LINK,
+                Duration = 5
+            })
+        end
+    end
+})
+
+Tabs.Main:AddButton({
+    Title = "Verify Key",
+    Description = "Check your key and run the script",
+    Callback = function()
+        if enteredKey == VALID_KEY then
+            Fluent:Notify({
+                Title = "${tituloEsc}",
+                Content = "Key accepted! Loading script...",
+                Duration = 2
+            })
+            task.wait(0.3)
+            Fluent:Destroy()
+${payload}
+        else
+            Fluent:Notify({
+                Title = "${tituloEsc}",
+                Content = "Invalid key. Please try again.",
+                Duration = 3
+            })
+        end
+    end
+})
+
+Window:SelectTab(1)
+`;
+}
+
+function formatearRestante(expiraEn) {
+  let diff = Math.max(0, expiraEn - Date.now());
+  let horas = Math.floor(diff / 3600000);
+  let mins = Math.floor((diff % 3600000) / 60000);
+  return `${horas}h ${mins}m`;
+}
+
+function pintarEstadoPro() {
+  let activo = esPro && proHasta > Date.now();
+  let insignia = agarrar("insigniaPro");
+  let mini = agarrar("estadoPlanMini");
+  let textoPro = agarrar("textoEstadoPro");
+  let btnPro = agarrar("btnActivarPro");
+
+  if (insignia) insignia.hidden = !activo;
+  if (mini) {
+    mini.textContent = activo ? "PRO" : t("planGratisMini");
+    mini.classList.toggle("es-pro", activo);
+  }
+  if (textoPro) {
+    textoPro.textContent = activo
+      ? `${t("planProActivo")} (${formatearRestante(proHasta)})`
+      : t("planGratis");
+  }
+  if (btnPro) {
+    let sp = btnPro.querySelector("span");
+    if (sp) sp.textContent = activo ? t("renovarPro") : t("btnDesbloquearPro");
+  }
+}
+
+async function iniciarPro() {
+  if (!miCuenta) return;
+  avisar("avisoPro", t("abriendoLoot"), true);
+  try {
+    let token = await miCuenta.getIdToken();
+    let resp = await fetch(miApi + "/api/pro/iniciar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: "{}"
+    });
+    let datos = await resp.json().catch(() => ({}));
+    if (!resp.ok || !datos.url) {
+      throw new Error(datos.error || "Error");
+    }
+    window.location.href = datos.url;
+  } catch (err) {
+    avisar("avisoPro", err.message, false);
+  }
+}
+
+async function canjearProSiVuelve() {
+  let params = new URLSearchParams(window.location.search);
+  if (!params.has("desbloquear") || !miCuenta) return;
+
+  cambiarTab("pro");
+  avisar("avisoPro", t("esperandoLoot"), true);
+
+  try {
+    let token = await miCuenta.getIdToken();
+    let resp = await fetch(miApi + "/api/pro/canjear", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: "{}"
+    });
+    let datos = await resp.json().catch(() => ({}));
+
+    if (!resp.ok || !datos.esPro) {
+      throw new Error(datos.error || "Error");
+    }
+
+    esPro = true;
+    proHasta = Number(datos.expiraEn || 0);
+    window.history.replaceState({}, "", window.location.pathname);
+    pintarEstadoPro();
+    await jalarDeLaNube();
+    avisar("avisoPro", t("proActivado"), true);
+  } catch (err) {
+    window.history.replaceState({}, "", window.location.pathname);
+    avisar("avisoPro", err.message, false);
+  }
+}
+
+async function jalarDeLaNube() {
+  if (!miCuenta) return;
+  try {
+    let token = await miCuenta.getIdToken();
+    let resp = await fetch(miApi + "/api/list", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    let datos = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(datos.error || "Error");
+
+    esPro = Boolean(datos.esPro);
+    proHasta = Number(datos.expiraEn || 0);
+    misScripts = Array.isArray(datos.scripts) ? datos.scripts : [];
+
+    pintarEstadoPro();
+    pintarListaScripts();
+  } catch (err) {
+    avisar("avisoGuardar", err.message, false);
+  }
+}
+
+function pintarListaScripts() {
+  let cont = agarrar("listaScripts");
+  let total = agarrar("totalScripts");
+  let buscador = agarrar("cajaBuscar");
+  if (!cont || !total) return;
+
+  let q = (buscador ? buscador.value : "").trim().toLowerCase();
+  let filtrados = q
+    ? misScripts.filter((s) =>
+        (s.titulo || "").toLowerCase().includes(q) ||
+        (s.id || "").toLowerCase().includes(q) ||
+        (s.rawUrl || "").toLowerCase().includes(q)
+      )
+    : misScripts;
+
+  total.textContent = String(misScripts.length);
+
+  if (misScripts.length === 0) {
+    cont.innerHTML = `<p class="vacio">${escaparHtml(t("sinScripts"))}</p>`;
+    return;
+  }
+
+  if (filtrados.length === 0) {
+    cont.innerHTML = `<p class="vacio">${escaparHtml(t("sinResultados"))}</p>`;
+    return;
+  }
+
+  cont.innerHTML = filtrados.map((item) => {
+    let portadaHtml = item.portada
+      ? `<div class="mini-portada"><img src="${escaparHtml(item.portada)}" alt="${escaparHtml(item.titulo)}"></div>`
+      : "";
+    let badgeEstado = item.pausado
+      ? `<span class="badge-script rojo">${escaparHtml(t("pausado"))}</span>`
+      : `<span class="badge-script verde">${escaparHtml(t("activo"))}</span>`;
+    let badgeAnti = item.antiNav ? `<span class="badge-script azul">Anti-Browser</span>` : "";
+    let badgeVistas = typeof item.vistas === "number"
+      ? `<span class="badge-script">${item.vistas} ${escaparHtml(t("ejecuciones"))}</span>`
+      : "";
+
+    return `
+      <div class="tarjeta-script" data-id="${escaparHtml(item.id)}">
+        ${portadaHtml}
+        <div class="info-script">
+          <div class="fila-titulo-script">
+            <strong class="nombre-script">${escaparHtml(item.titulo || item.id)}</strong>
+            <div class="badges-script">${badgeEstado}${badgeAnti}${badgeVistas}</div>
+          </div>
+          <code class="linea-loadstring">${escaparHtml(item.loadstring)}</code>
+          <div class="acciones-script">
+            <button class="btn-azul btn-mini" type="button" data-accion="copiar">${escaparHtml(t("copiar"))}</button>
+            <a class="btn-gris btn-mini link-externo" href="${escaparHtml(item.shareUrl || (miApi + "/s/" + item.id))}" target="_blank" rel="noopener noreferrer">${escaparHtml(t("compartir"))}</a>
+            <button class="btn-gris btn-mini" type="button" data-accion="editar">${escaparHtml(t("editar"))}</button>
+            <button class="btn-gris btn-mini" type="button" data-accion="toggle">${escaparHtml(item.pausado ? t("activar") : t("pausar"))}</button>
+            <button class="btn-gris btn-mini" type="button" data-accion="bajar">.lua</button>
+            <button class="btn-gris btn-mini btn-peligro" type="button" data-accion="borrar">${escaparHtml(t("borrar"))}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function cancelarEdicion() {
+  editandoId = null;
+  agarrar("bannerEdicion").hidden = true;
+  agarrar("grupoAlias").hidden = false;
+  agarrar("tituloFormGuardar").textContent = t("titGuardar");
+  let sp = agarrar("btnSubir").querySelector("span");
+  if (sp) sp.textContent = t("btnSubir");
+  agarrar("cajaNombre").value = "";
+  agarrar("cajaAlias").value = "";
+  agarrar("cajaPortada").value = "";
+  agarrar("cajaCodigo").value = "";
+  agarrar("checkAntiNav").checked = false;
+  actualizarPreviewPortada("");
+}
+
+function actualizarPreviewPortada(urlRaw) {
+  let box = agarrar("previewPortada");
+  let img = agarrar("imgPreviewPortada");
+  if (!box || !img) return;
+  let limpia = normalizarPortadaImgur(urlRaw);
+  if (limpia) {
+    img.src = limpia;
+    box.hidden = false;
+  } else {
+    img.removeAttribute("src");
+    box.hidden = true;
+  }
+}
+
+async function subirOEditarScript() {
+  if (!miCuenta) return;
+
+  let titulo = agarrar("cajaNombre").value.trim() || "Script";
+  let alias = agarrar("cajaAlias").value.trim();
+  let portadaInput = agarrar("cajaPortada").value.trim();
+  let code = agarrar("cajaCodigo").value.trim();
+  let antiNav = agarrar("checkAntiNav").checked;
+
+  if (!code) {
+    avisar("avisoGuardar", t("pegaCodigo"), false);
+    return;
+  }
+
+  let portada = "";
+  if (portadaInput) {
+    portada = normalizarPortadaImgur(portadaInput);
+    if (!portada) {
+      avisar("avisoGuardar", t("errorPortada"), false);
+      return;
+    }
+  }
+
+  if (!editandoId && alias && !esPro) {
+    avisar("avisoGuardar", t("soloProAlias"), false);
+    return;
+  }
+  if (antiNav && !esPro) {
+    avisar("avisoGuardar", t("soloProAntiNav"), false);
+    return;
+  }
+
+  avisar("avisoGuardar", editandoId ? t("guardandoCambios") : t("subiendo"), true);
+
+  try {
+    let token = await miCuenta.getIdToken();
+    let url = editandoId ? `${miApi}/api/update/${editandoId}` : `${miApi}/api/save`;
+    let method = editandoId ? "PUT" : "POST";
+
+    let resp = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({
+        title: titulo,
+        code,
+        alias: editandoId ? "" : alias,
+        antiNav,
+        portada
+      })
+    });
+    let datos = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(datos.error || "Error");
+
+    let eraEdicion = Boolean(editandoId);
+    cancelarEdicion();
+    await jalarDeLaNube();
+    avisar("avisoGuardar", eraEdicion ? t("actualizadoOk") : t("subidoOk"), true);
+  } catch (err) {
+    avisar("avisoGuardar", err.message, false);
+  }
+}
+
+async function manejarAccionScript(e) {
+  let btn = e.target.closest("button[data-accion]");
+  if (!btn || !miCuenta) return;
+
+  let card = btn.closest(".tarjeta-script");
+  if (!card) return;
+  let id = card.getAttribute("data-id");
+  let item = misScripts.find((x) => x.id === id);
+  if (!item) return;
+
+  let accion = btn.getAttribute("data-accion");
+
+  if (accion === "copiar") {
+    copiarTexto(item.loadstring, btn);
+    return;
+  }
+
+  if (accion === "editar") {
+    if (!esPro) {
+      avisar("avisoGuardar", t("soloProEditar"), false);
+      return;
+    }
+    avisar("avisoGuardar", t("cargandoScript"), true);
+    try {
+      let token = await miCuenta.getIdToken();
+      let resp = await fetch(`${miApi}/api/script/${id}`, {
+        headers: { Authorization: "Bearer " + token }
+      });
+      let datos = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(datos.error || "Error");
+
+      editandoId = id;
+      agarrar("bannerEdicion").hidden = false;
+      agarrar("textoEditando").textContent = t("editandoEnlace") + id;
+      agarrar("grupoAlias").hidden = true;
+      agarrar("tituloFormGuardar").textContent = t("titEditar");
+      let sp = agarrar("btnSubir").querySelector("span");
+      if (sp) sp.textContent = t("btnGuardarCambios");
+
+      agarrar("cajaNombre").value = datos.titulo || "";
+      agarrar("cajaPortada").value = datos.portada || "";
+      agarrar("cajaCodigo").value = datos.code || "";
+      agarrar("checkAntiNav").checked = Boolean(datos.antiNav);
+      actualizarPreviewPortada(datos.portada || "");
+      avisar("avisoGuardar", "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      avisar("avisoGuardar", err.message, false);
+    }
+    return;
+  }
+
+  if (accion === "toggle") {
+    if (!esPro) {
+      avisar("avisoGuardar", t("soloProPausar"), false);
+      return;
+    }
+    try {
+      let token = await miCuenta.getIdToken();
+      let resp = await fetch(`${miApi}/api/toggle/${id}`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token }
+      });
+      let datos = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(datos.error || "Error");
+      await jalarDeLaNube();
+    } catch (err) {
+      avisar("avisoGuardar", err.message, false);
+    }
+    return;
+  }
+
+  if (accion === "bajar") {
+    try {
+      let token = await miCuenta.getIdToken();
+      let resp = await fetch(`${miApi}/api/script/${id}`, {
+        headers: { Authorization: "Bearer " + token }
+      });
+      let datos = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(datos.error || "Error");
+      descargarLua(datos.titulo || id, datos.code || "");
+    } catch (err) {
+      avisar("avisoGuardar", err.message, false);
+    }
+    return;
+  }
+
+  if (accion === "borrar") {
+    if (!window.confirm(t("confirmarBorrar"))) return;
+    try {
+      let token = await miCuenta.getIdToken();
+      let resp = await fetch(`${miApi}/api/delete/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token }
+      });
+      let datos = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(datos.error || "Error");
+      if (editandoId === id) cancelarEdicion();
+      await jalarDeLaNube();
+    } catch (err) {
+      avisar("avisoGuardar", err.message, false);
+    }
+  }
+}
+
+function abrirModalLegal(tipo) {
+  let modal = agarrar("ventanaLegal");
+  let titulo = agarrar("tituloModal");
+  let cuerpo = agarrar("cuerpoModal");
+  if (!modal || !titulo || !cuerpo) return;
+
+  if (tipo === "privacy") {
+    titulo.textContent = t("legalPrivacyTit");
+    cuerpo.innerHTML = t("legalPrivacyHtml");
+  } else if (tipo === "terms") {
+    titulo.textContent = t("legalTermsTit");
+    cuerpo.innerHTML = t("legalTermsHtml");
+  } else {
+    titulo.textContent = t("legalAbuseTit");
+    cuerpo.innerHTML = t("legalAbuseHtml");
+  }
+  modal.hidden = false;
+}
+
+function cerrarModalLegal() {
+  let modal = agarrar("ventanaLegal");
+  if (modal) modal.hidden = true;
+}
+
+function iniciarEventos() {
+  agarrar("btnIdioma")?.addEventListener("click", () => {
+    idioma = idioma === "es" ? "en" : "es";
+    localStorage.setItem(claveIdioma, idioma);
+    aplicarIdioma();
+  });
+
+  agarrar("btnArriba")?.addEventListener("click", () => {
+    cambiarTab("generar");
+    agarrar("cajaLink")?.focus();
+  });
+
+  agarrar("tabGenerar")?.addEventListener("click", () => cambiarTab("generar"));
+  agarrar("tabGuardar")?.addEventListener("click", () => cambiarTab("guardar"));
+  agarrar("tabOfuscar")?.addEventListener("click", () => cambiarTab("ofuscar"));
+  agarrar("tabKey")?.addEventListener("click", () => cambiarTab("key"));
+  agarrar("tabPro")?.addEventListener("click", () => cambiarTab("pro"));
+
+  let ultimoLoadstring = "";
+  agarrar("btnGenerar")?.addEventListener("click", () => {
+    let enlace = agarrar("cajaLink").value.trim();
+    if (!/^https?:\/\/.+/i.test(enlace)) {
+      agarrar("textoResultado").textContent = t("linkInvalido");
+      agarrar("btnCopiarLink").hidden = true;
+      agarrar("btnGuardarLink").hidden = true;
+      ultimoLoadstring = "";
+      return;
+    }
+    ultimoLoadstring = `loadstring(game:HttpGet("${enlace}"))()`;
+    agarrar("textoResultado").textContent = ultimoLoadstring;
+    agarrar("btnCopiarLink").hidden = false;
+    agarrar("btnGuardarLink").hidden = false;
+  });
+
+  agarrar("btnCopiarLink")?.addEventListener("click", (e) => {
+    copiarTexto(ultimoLoadstring, e.currentTarget);
+  });
+
+  agarrar("btnGuardarLink")?.addEventListener("click", (e) => {
+    if (!ultimoLoadstring) return;
+    let lista = [];
+    try {
+      lista = JSON.parse(localStorage.getItem(claveLocal) || "[]");
+      if (!Array.isArray(lista)) lista = [];
+    } catch {
+      lista = [];
+    }
+    lista.unshift({ loadstring: ultimoLoadstring, fecha: Date.now() });
+    localStorage.setItem(claveLocal, JSON.stringify(lista.slice(0, 50)));
+    let sp = e.currentTarget.querySelector("span") || e.currentTarget;
+    let orig = sp.textContent;
+    sp.textContent = t("guardadoLocal");
+    setTimeout(() => { sp.textContent = orig; }, 1400);
+  });
+
+  agarrar("btnTutorialImgur")?.addEventListener("click", () => {
+    let caja = agarrar("cajaTutorialImgur");
+    if (caja) caja.hidden = !caja.hidden;
+  });
+
+  agarrar("cajaPortada")?.addEventListener("input", (e) => {
+    actualizarPreviewPortada(e.target.value);
+  });
+
+  agarrar("btnMinificarGuardar")?.addEventListener("click", () => {
+    let area = agarrar("cajaCodigo");
+    if (!area.value.trim()) {
+      avisar("avisoGuardar", t("pegaCodigo"), false);
+      return;
+    }
+    area.value = minificarLua(area.value);
+    avisar("avisoGuardar", t("minificadoOk"), true);
+  });
+
+  agarrar("btnSubir")?.addEventListener("click", subirOEditarScript);
+  agarrar("btnCancelarEdicion")?.addEventListener("click", cancelarEdicion);
+  agarrar("cajaBuscar")?.addEventListener("input", pintarListaScripts);
+  agarrar("listaScripts")?.addEventListener("click", manejarAccionScript);
+
+  let ultimoOfuscado = "";
+  agarrar("selectNivel")?.addEventListener("change", (e) => {
+    agarrar("grupoFecha").hidden = e.target.value !== "3";
+  });
+
+  agarrar("btnMinificarOfuscar")?.addEventListener("click", () => {
+    let area = agarrar("cajaOriginal");
+    if (!area.value.trim()) {
+      avisar("avisoOfuscar", t("pegaCodigo"), false);
+      return;
+    }
+    area.value = minificarLua(area.value);
+    avisar("avisoOfuscar", t("minificadoOk"), true);
+  });
+
+  agarrar("btnOfuscar")?.addEventListener("click", () => {
+    let codigo = agarrar("cajaOriginal").value.trim();
+    let nivel = agarrar("selectNivel").value;
+    let fecha = agarrar("cajaFecha").value;
+    let placeId = agarrar("cajaPlaceId").value.trim();
+
+    if (!codigo) {
+      avisar("avisoOfuscar", t("pegaCodigo"), false);
+      return;
+    }
+    if ((nivel === "2" || nivel === "3") && !esPro) {
+      avisar("avisoOfuscar", t("soloProNivel"), false);
+      return;
+    }
+    if (nivel === "3" && !fecha) {
+      avisar("avisoOfuscar", t("fechaRequerida"), false);
+      return;
+    }
+    if (placeId) {
+      if (!esPro) {
+        avisar("avisoOfuscar", t("soloProPlaceId"), false);
+        return;
+      }
+      if (!/^\d+$/.test(placeId)) {
+        avisar("avisoOfuscar", t("placeIdInvalido"), false);
+        return;
+      }
+    }
+
+    ultimoOfuscado = ofuscarCodigo(codigo, nivel, fecha, placeId);
+    agarrar("textoOfuscado").textContent = ultimoOfuscado;
+    agarrar("btnCopiarOfuscado").hidden = false;
+    agarrar("btnBajarOfuscado").hidden = false;
+    agarrar("btnEnviarGuardar").hidden = false;
+    avisar("avisoOfuscar", t("ofuListo"), true);
+  });
+
+  agarrar("btnCopiarOfuscado")?.addEventListener("click", (e) => {
+    copiarTexto(ultimoOfuscado, e.currentTarget);
+  });
+
+  agarrar("btnBajarOfuscado")?.addEventListener("click", () => {
+    if (ultimoOfuscado) descargarLua("obfuscated_script", ultimoOfuscado);
+  });
+
+  agarrar("btnEnviarGuardar")?.addEventListener("click", () => {
+    if (!ultimoOfuscado) return;
+    cancelarEdicion();
+    agarrar("cajaCodigo").value = ultimoOfuscado;
+    cambiarTab("guardar");
+  });
+
+  let ultimaKey = "";
+  agarrar("btnGenerarKey")?.addEventListener("click", () => {
+    let estilo = agarrar("selectKeyEstilo")?.value || "fluent";
+    let titulo = agarrar("cajaKeyTitulo").value.trim();
+    let link = agarrar("cajaKeyLink").value.trim();
+    let valor = agarrar("cajaKeyValor").value.trim();
+    let scriptUser = agarrar("cajaKeyScript").value.trim();
+
+    if (!valor || !scriptUser) {
+      avisar("avisoKey", t("keyFaltanDatos"), false);
+      return;
+    }
+
+    ultimaKey = construirPlantillaKey(estilo, titulo, link, valor, scriptUser);
+    agarrar("textoKeySalida").textContent = ultimaKey;
+    agarrar("btnCopiarKey").hidden = false;
+    agarrar("btnBajarKey").hidden = false;
+    agarrar("btnOfuscarKey").hidden = false;
+    avisar("avisoKey", t("keyGeneradaOk"), true);
+  });
+
+  agarrar("btnCopiarKey")?.addEventListener("click", (e) => {
+    copiarTexto(ultimaKey, e.currentTarget);
+  });
+
+  agarrar("btnBajarKey")?.addEventListener("click", () => {
+    if (ultimaKey) descargarLua(agarrar("cajaKeyTitulo").value.trim() || "key_system", ultimaKey);
+  });
+
+  agarrar("btnOfuscarKey")?.addEventListener("click", () => {
+    if (!ultimaKey) return;
+    agarrar("cajaOriginal").value = ultimaKey;
+    cambiarTab("ofuscar");
+  });
+
+  agarrar("btnActivarPro")?.addEventListener("click", iniciarPro);
+
+  agarrar("btnGoogle")?.addEventListener("click", async () => {
+    avisar("errorLogin", "");
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      avisar("errorLogin", err.message, false);
+    }
+  });
+
+  agarrar("btnSalir")?.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  document.querySelectorAll("[data-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => abrirModalLegal(btn.getAttribute("data-modal")));
+  });
+  agarrar("btnCerrarModal")?.addEventListener("click", cerrarModalLegal);
+  agarrar("ventanaLegal")?.addEventListener("click", (e) => {
+    if (e.target.id === "ventanaLegal") cerrarModalLegal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarModalLegal();
+  });
+}
+
+prepararCursor();
+prepararPantallaCarga();
+iniciarEventos();
+aplicarIdioma();
+cambiarTab("generar");
+
+onAuthStateChanged(auth, async (user) => {
+  miCuenta = user || null;
+
+  if (miCuenta) {
+    let foto = agarrar("fotoUsuario");
+    let nombre = agarrar("nombreUsuario");
+    let correo = agarrar("correoUsuario");
+    if (foto) foto.src = miCuenta.photoURL || "";
+    if (nombre) nombre.textContent = miCuenta.displayName || "Usuario";
+    if (correo) correo.textContent = miCuenta.email || "";
+
+    cambiarTab(tabActual);
     await jalarDeLaNube();
     await canjearProSiVuelve();
   } else {
@@ -1835,12 +1720,8 @@ onAuthStateChanged(auth, async (u) => {
     proHasta = 0;
     misScripts = [];
     cancelarEdicion();
-    pintarPantalla();
-    pintarLista();
+    pintarEstadoPro();
+    pintarListaScripts();
+    cambiarTab(tabActual);
   }
 });
-
-ponerCursor();
-prepararPantallaCarga();
-aplicarIdioma();
-pintarPantalla();
