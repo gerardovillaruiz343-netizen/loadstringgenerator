@@ -23,7 +23,7 @@ import {
   htmlTarjetaPerfil,
   diasRestantes,
   enviarCorreoVerificacion
-} from "./perfiles.js?v=2";
+} from "./perfiles.js?v=3";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",

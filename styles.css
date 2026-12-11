@@ -1628,13 +1628,13 @@ a.chip-red:hover {
 
 .insignia-admin {
   display: block;
-  filter: drop-shadow(0 2px 7px rgba(245, 197, 66, 0.55));
+  filter: drop-shadow(0 0 4px rgba(245, 197, 66, 0.5));
   animation: brilloAdmin 3.2s ease-in-out infinite;
 }
 
 @keyframes brilloAdmin {
-  0%, 100% { filter: drop-shadow(0 2px 5px rgba(245, 197, 66, 0.4)); }
-  50% { filter: drop-shadow(0 2px 11px rgba(245, 197, 66, 0.85)); }
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(245, 197, 66, 0.35)); }
+  50% { filter: drop-shadow(0 0 7px rgba(245, 197, 66, 0.8)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
