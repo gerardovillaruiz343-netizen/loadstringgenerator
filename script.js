@@ -475,192 +475,91 @@ function prepararCursor() {
   document.addEventListener("mouseup", () => cursor.classList.remove("click"));
 }
 
+function prepararLetras3D(pantalla) {
+  let main = pantalla.querySelector(".logo-carga-main");
+  if (!main) return;
+  let texto = main.textContent.trim();
+  main.textContent = "";
+  [...texto].forEach((ch, i) => {
+    let letra = document.createElement("span");
+    letra.className = "letra-3d";
+    letra.style.setProperty("--i", i);
+    letra.textContent = ch;
+    main.appendChild(letra);
+  });
+}
+
 function iniciarEfectoPolvo(pantalla) {
   let canvas = agarrar("canvasPolvo");
-  let elMain = pantalla.querySelector(".logo-carga-main");
-  let elGen = pantalla.querySelector(".logo-carga-gen");
-  let elCopy = pantalla.querySelector(".logo-carga-copy");
-  let elems = [elMain, elGen, elCopy].filter(Boolean);
-
-  function mostrarDirecto() {
-    elems.forEach((el) => el.classList.add("polvo-listo"));
-  }
-
-  if (!canvas || elems.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    mostrarDirecto();
-    return () => {};
-  }
-
+  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   let ctx = canvas.getContext("2d");
-  if (!ctx) {
-    mostrarDirecto();
-    return () => {};
-  }
+  if (!ctx) return () => {};
 
   let rafId = 0;
   let activo = true;
+  let w = 0;
+  let h = 0;
+  let motas = [];
 
-  function arrancar() {
-    if (!activo || !document.body.contains(pantalla)) return;
-
-    let w = window.innerWidth;
-    let h = window.innerHeight;
+  function medir() {
+    w = window.innerWidth;
+    h = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-    let off = document.createElement("canvas");
-    off.width = w;
-    off.height = h;
-    let octx = off.getContext("2d", { willReadFrequently: true });
-    if (!octx) {
-      mostrarDirecto();
-      return;
-    }
+  medir();
+  window.addEventListener("resize", medir);
 
-    let capas = [
-      { el: elMain, rgb: [255, 255, 255], delayBase: 0.05, dur: 1.35, paso: w < 640 ? 2 : 3 },
-      { el: elGen, rgb: [51, 95, 255], delayBase: 0.75, dur: 1.25, paso: 2 },
-      { el: elCopy, rgb: [255, 59, 59], delayBase: 1.35, dur: 0.95, paso: 1 }
-    ];
-
-    let particulas = [];
-
-    capas.forEach((capa, idx) => {
-      if (!capa.el) return;
-      let rect = capa.el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      let cs = getComputedStyle(capa.el);
-      octx.clearRect(0, 0, w, h);
-      octx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-      if ("letterSpacing" in octx) octx.letterSpacing = cs.letterSpacing;
-      octx.fillStyle = "#FFFFFF";
-      octx.textAlign = "center";
-      octx.textBaseline = "middle";
-      octx.fillText(capa.el.textContent.trim(), rect.left + rect.width / 2, rect.top + rect.height / 2);
-
-      let x0 = Math.max(0, Math.floor(rect.left - 8));
-      let y0 = Math.max(0, Math.floor(rect.top - 8));
-      let bw = Math.min(w - x0, Math.ceil(rect.width + 16));
-      let bh = Math.min(h - y0, Math.ceil(rect.height + 16));
-      if (bw <= 0 || bh <= 0) return;
-
-      let data = octx.getImageData(x0, y0, bw, bh).data;
-      let paso = capa.paso;
-
-      for (let py = 0; py < bh; py += paso) {
-        for (let px = 0; px < bw; px += paso) {
-          let a = data[(py * bw + px) * 4 + 3];
-          if (a > 90) {
-            let tx = x0 + px;
-            let ty = y0 + py;
-            let normX = (tx - rect.left) / Math.max(rect.width, 1);
-            let ang = (Math.random() - 0.5) * 1.4 - 0.35;
-            let dist = (45 + Math.random() * 145) * (idx === 2 ? 0.55 : 1);
-            particulas.push({
-              tx,
-              ty,
-              sx: tx + Math.cos(ang) * dist + (Math.random() - 0.3) * 40,
-              sy: ty + Math.sin(ang) * dist - (15 + Math.random() * 55),
-              swirl: (Math.random() - 0.5) * 34,
-              freq: 2.5 + Math.random() * 3.5,
-              size: idx === 2 ? 0.7 + Math.random() * 0.9 : 0.9 + Math.random() * 1.7,
-              delay: capa.delayBase + normX * 0.42 + Math.random() * 0.28,
-              dur: capa.dur + (Math.random() - 0.5) * 0.25,
-              rgb: capa.rgb,
-              capa: idx
-            });
-          }
-        }
-      }
+  let totalMotas = w < 640 ? 35 : 65;
+  for (let i = 0; i < totalMotas; i++) {
+    let azul = Math.random() < 0.35;
+    motas.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: 0.3 + Math.random() * 0.7,
+      vx: -0.18 - Math.random() * 0.35,
+      vy: -0.08 + (Math.random() - 0.5) * 0.22,
+      r: 0.6 + Math.random() * 1.6,
+      a: 0.08 + Math.random() * 0.24,
+      rgb: azul ? "51,95,255" : "255,255,255"
     });
+  }
 
-    if (particulas.length === 0) {
-      mostrarDirecto();
-      return;
-    }
-
-    let motas = [];
-    let totalMotas = w < 640 ? 35 : 65;
-    for (let i = 0; i < totalMotas; i++) {
-      let azul = Math.random() < 0.35;
-      motas.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: -0.18 - Math.random() * 0.35,
-        vy: -0.08 + (Math.random() - 0.5) * 0.22,
-        r: 0.6 + Math.random() * 1.6,
-        a: 0.08 + Math.random() * 0.24,
-        rgb: azul ? "51,95,255" : "255,255,255"
-      });
-    }
-
-    let inicio = performance.now();
-    let revelados = [false, false, false];
-    let tiemposRevelar = [1.45, 2.05, 2.35];
-
-    function cuadro(ahora) {
-      if (!activo) return;
-      let tSeg = (ahora - inicio) / 1000;
-      ctx.clearRect(0, 0, w, h);
-
-      for (let i = 0; i < motas.length; i++) {
-        let m = motas[i];
-        m.x += m.vx;
-        m.y += m.vy;
+  function cuadro() {
+    if (!activo) return;
+    let saliendo = pantalla.classList.contains("chau");
+    ctx.clearRect(0, 0, w, h);
+    let cx = w / 2;
+    let cy = h / 2;
+    for (let i = 0; i < motas.length; i++) {
+      let m = motas[i];
+      if (saliendo) {
+        m.x += (m.x - cx) * 0.06 * m.z;
+        m.y += (m.y - cy) * 0.06 * m.z;
+        m.r *= 1.04;
+      } else {
+        m.x += m.vx * m.z;
+        m.y += m.vy * m.z;
         if (m.x < -5) m.x = w + 5;
         if (m.y < -5) m.y = h + 5;
         if (m.y > h + 5) m.y = -5;
-        ctx.fillStyle = "rgba(" + m.rgb + "," + m.a + ")";
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
       }
-
-      for (let c = 0; c < 3; c++) {
-        if (!revelados[c] && tSeg >= tiemposRevelar[c] && capas[c].el) {
-          revelados[c] = true;
-          capas[c].el.classList.add("polvo-listo");
-        }
-      }
-
-      for (let i = 0; i < particulas.length; i++) {
-        let p = particulas[i];
-        let localT = (tSeg - p.delay) / p.dur;
-        if (localT < 0) continue;
-
-        let finFade = tSeg - (tiemposRevelar[p.capa] + 0.15);
-        if (finFade > 0.65) continue;
-
-        let u = Math.min(localT, 1);
-        let ease = 1 - Math.pow(1 - u, 3);
-        let turb = (1 - ease) * Math.sin(u * Math.PI * p.freq) * p.swirl;
-        let x = p.sx + (p.tx - p.sx) * ease + turb * 0.4;
-        let y = p.sy + (p.ty - p.sy) * ease + turb;
-
-        let alpha = Math.min(u * 2.4, 1);
-        if (finFade > 0) {
-          alpha *= Math.max(0, 1 - finFade / 0.65);
-        }
-        if (alpha <= 0.01) continue;
-
-        ctx.fillStyle = "rgba(" + p.rgb[0] + "," + p.rgb[1] + "," + p.rgb[2] + "," + alpha.toFixed(3) + ")";
-        ctx.fillRect(x, y, p.size, p.size);
-      }
-
-      rafId = requestAnimationFrame(cuadro);
+      ctx.fillStyle = "rgba(" + m.rgb + "," + m.a + ")";
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r * m.z, 0, Math.PI * 2);
+      ctx.fill();
     }
-
     rafId = requestAnimationFrame(cuadro);
   }
 
-  let esperarFuentes = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-  esperarFuentes.then(() => requestAnimationFrame(arrancar));
+  rafId = requestAnimationFrame(cuadro);
 
   return () => {
     activo = false;
+    window.removeEventListener("resize", medir);
     if (rafId) cancelAnimationFrame(rafId);
   };
 }
@@ -676,6 +575,7 @@ function prepararPantallaCarga() {
     return;
   }
 
+  prepararLetras3D(pantalla);
   let detenerPolvo = iniciarEfectoPolvo(pantalla);
 
   if (!boton || !estado) return;
@@ -721,7 +621,7 @@ function prepararPantallaCarga() {
       setTimeout(() => {
         detenerPolvo();
         pantalla.remove();
-      }, 450);
+      }, 1150);
     }, 4000);
   });
 }
