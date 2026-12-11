@@ -91,4 +91,21 @@ async function cargar() {
   }
 }
 
+function prepararCursor() {
+  let cursor = agarrar("miCursor");
+  if (!cursor || !window.matchMedia("(pointer: fine)").matches) return;
+  window.addEventListener("mousemove", (e) => {
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+    cursor.classList.add("visible");
+  });
+  document.addEventListener("mouseleave", () => cursor.classList.remove("visible"));
+  document.addEventListener("mouseover", (e) => {
+    cursor.classList.toggle("activo", Boolean(e.target.closest("button, a, input, textarea, select, label, .tarjeta-script")));
+  });
+  document.addEventListener("mousedown", () => cursor.classList.add("click"));
+  document.addEventListener("mouseup", () => cursor.classList.remove("click"));
+}
+
+prepararCursor();
 cargar();
