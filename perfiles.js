@@ -174,7 +174,7 @@ export function insigniaSvg(tam = 18) {
 }
 
 export function insigniaAdminSvg(tam = 18) {
-  return `<svg class="insignia-admin" width="${tam}" height="${tam}" viewBox="0 0 24 24" role="img" aria-label="Admin"><path fill="none" stroke="#F5C542" stroke-width="1.7" stroke-linejoin="round" d="M12 1.8l8 3v6.3c0 5-3.4 9.2-8 11.1-4.6-1.9-8-6.1-8-11.1V4.8z"/><path fill="none" stroke="#F5C542" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.2 5.4) scale(0.5)" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+  return `<svg class="insignia-admin" width="${tam}" height="${tam}" viewBox="0 0 24 24" role="img" aria-label="Admin"><path fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round" d="M12 1.8l8 3v6.3c0 5-3.4 9.2-8 11.1-4.6-1.9-8-6.1-8-11.1V4.8z"/><path fill="none" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.2 5.4) scale(0.5)" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
 }
 
 export const hastaPermanente = 4102444800000;
@@ -286,7 +286,7 @@ export function htmlTarjetaPerfil(perfil, opciones, t) {
     ? `<img class="foto-perfil" src="${escapar(foto)}" alt="" referrerpolicy="no-referrer">`
     : `<div class="foto-perfil foto-inicial">${inicial}</div>`;
   let insignia = opciones.verificado ? `<span class="insignia-wrap" title="${escapar(t("verificado"))}">${insigniaSvg(20)}</span>` : "";
-  let insigniaAdmin = opciones.admin ? `<span class="insignia-wrap" title="${escapar(t("admin"))}">${insigniaAdminSvg(20)}</span>` : "";
+  let insigniaAdmin = opciones.admin ? `<span class="insignia-wrap pegada" title="${escapar(t("admin"))}">${insigniaAdminSvg(20)}</span>` : "";
   let chipPrivado = opciones.mostrarPrivado && p.publico === false ? `<span class="badge-script rojo">${escapar(t("perfilPrivadoChip"))}</span>` : "";
   let redes = htmlRedes(p.redes);
   return `

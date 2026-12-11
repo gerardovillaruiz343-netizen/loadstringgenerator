@@ -1,4 +1,4 @@
-import { textosPerfil, escapar, htmlTarjetaPerfil, limpiarUsuario, validarUsuario } from "./perfiles.js?v=3";
+import { textosPerfil, escapar, htmlTarjetaPerfil, limpiarUsuario, validarUsuario } from "./perfiles.js?v=4";
 
 const miApi = "https://loadstring-api.gerardovillaruiz343.workers.dev";
 

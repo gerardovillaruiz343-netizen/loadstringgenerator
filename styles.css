@@ -1628,13 +1628,13 @@ a.chip-red:hover {
 
 .insignia-admin {
   display: block;
-  filter: drop-shadow(0 0 4px rgba(245, 197, 66, 0.5));
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
   animation: brilloAdmin 3.2s ease-in-out infinite;
 }
 
 @keyframes brilloAdmin {
-  0%, 100% { filter: drop-shadow(0 0 2px rgba(245, 197, 66, 0.35)); }
-  50% { filter: drop-shadow(0 0 7px rgba(245, 197, 66, 0.8)); }
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25)); }
+  50% { filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.75)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1644,5 +1644,9 @@ a.chip-red:hover {
 }
 
 #insigniaBarra {
-  gap: 4px;
+  gap: 1px;
+}
+
+.insignia-wrap.pegada {
+  margin-left: -4px;
 }
