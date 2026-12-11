@@ -6,6 +6,7 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { seguirCursor, iniciarPersonaje3D } from "./personaje.js?v=1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -648,6 +649,12 @@ function prepararPantallaCarga() {
 
   prepararLetras3D(pantalla);
   let detenerPolvo = iniciarEfectoPolvo(pantalla);
+  let cursorCarga = seguirCursor(pantalla);
+  let personaje = { festejar() {}, detener() {} };
+  let personajeListo = iniciarPersonaje3D(agarrar("canvasPersonaje"), cursorCarga.puntero).then((p) => {
+    personaje = p;
+    return p;
+  });
 
   if (!boton || !estado) return;
 
@@ -663,6 +670,7 @@ function prepararPantallaCarga() {
     iniciado = true;
 
     let termino = false;
+    personajeListo.then((p) => p.festejar());
     boton.hidden = true;
     estado.hidden = false;
 
@@ -692,6 +700,8 @@ function prepararPantallaCarga() {
       if (!musicaPreferidaApagada()) prenderMusica();
       setTimeout(() => {
         detenerPolvo();
+        cursorCarga.detener();
+        personaje.detener();
         pantalla.remove();
       }, 1150);
     }, 4000);

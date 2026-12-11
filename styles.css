@@ -146,7 +146,22 @@ body {
   text-align: center;
   user-select: none;
   margin-bottom: 6px;
-  animation: flotar3d 7s ease-in-out 2.6s infinite;
+  transform: perspective(900px) rotateY(calc(var(--mx, 0) * 16deg)) rotateX(calc(var(--my, 0) * -12deg));
+  will-change: transform;
+}
+
+.canvas-personaje {
+  display: block;
+  width: clamp(160px, 30vh, 250px);
+  height: clamp(160px, 30vh, 250px);
+  margin-bottom: -18px;
+  cursor: pointer;
+  animation: personajeEntra 0.6s ease 0.1s both;
+}
+
+@keyframes personajeEntra {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .logo-carga-main {
@@ -167,6 +182,7 @@ body {
 
 .letra-3d {
   display: inline-block;
+  translate: calc(var(--mx, 0) * -6px) calc(var(--my, 0) * -4px);
   transform-origin: 50% 100%;
   animation: letraEntra 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(0.15s + var(--i) * 0.07s);
@@ -180,6 +196,7 @@ body {
   z-index: 2;
   white-space: nowrap;
   padding-left: 0.16em;
+  translate: calc(var(--mx, 0) * 16px) calc(var(--my, 0) * 10px);
   font-size: clamp(16px, 3.8vw, 27px);
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -263,11 +280,6 @@ body {
   }
 }
 
-@keyframes flotar3d {
-  0%, 100% { transform: perspective(900px) rotateX(5deg) rotateY(-7deg); }
-  50% { transform: perspective(900px) rotateX(-3deg) rotateY(7deg); }
-}
-
 @keyframes salida3d {
   0% {
     opacity: 1;
@@ -290,12 +302,8 @@ body {
   animation: salida3d 1s cubic-bezier(0.7, 0, 0.3, 1) forwards;
 }
 
-.pantalla-carga.chau .logo-carga-texto {
-  animation: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .logo-carga-texto,
+  .canvas-personaje,
   .letra-3d,
   .logo-carga-gen,
   .logo-carga-copy,
