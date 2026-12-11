@@ -7,6 +7,21 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { seguirCursor, iniciarPersonaje3D } from "./personaje.js?v=1";
+import {
+  correoAdmin,
+  redesSociales,
+  textosPerfil,
+  insigniaSvg,
+  escapar,
+  validarUsuario,
+  limpiarUsuario,
+  validarVideo,
+  normalizarAvatar,
+  enlaceRed,
+  htmlTarjetaPerfil,
+  diasRestantes,
+  enviarCorreoVerificacion
+} from "./perfiles.js?v=1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -32,6 +47,9 @@ let misScripts = [];
 let tabActual = "generar";
 let editandoId = null;
 let idioma = detectarIdioma();
+let miPerfil = null;
+let miVerif = { verificadoHasta: 0, solicitud: null };
+let proPorVerif = false;
 
 const textos = {
   es: {
@@ -330,6 +348,10 @@ const textos = {
   }
 };
 
+["es", "en"].forEach((l) => {
+  textos[l] = Object.assign({}, textosPerfil[l], textos[l]);
+});
+
 function agarrar(id) {
   return document.getElementById(id);
 }
@@ -374,6 +396,7 @@ function aplicarIdioma() {
 
   pintarEstadoPro();
   pintarListaScripts();
+  pintarPerfil();
 }
 
 function avisar(idElemento, mensaje, ok = false) {
@@ -715,6 +738,7 @@ function cambiarTab(nombre) {
     guardar: agarrar("tabGuardar"),
     ofuscar: agarrar("tabOfuscar"),
     key: agarrar("tabKey"),
+    perfil: agarrar("tabPerfil"),
     pro: agarrar("tabPro")
   };
 
@@ -722,7 +746,7 @@ function cambiarTab(nombre) {
     if (btn) btn.classList.toggle("activa", k === nombre);
   });
 
-  let requiereCuenta = nombre === "guardar" || nombre === "ofuscar" || nombre === "pro";
+  let requiereCuenta = nombre === "guardar" || nombre === "ofuscar" || nombre === "pro" || nombre === "perfil";
 
   agarrar("panelGenerar").hidden = nombre !== "generar";
   agarrar("panelKey").hidden = nombre !== "key";
@@ -733,12 +757,14 @@ function cambiarTab(nombre) {
     agarrar("panelGuardar").hidden = true;
     agarrar("panelOfuscar").hidden = true;
     agarrar("panelPro").hidden = true;
+    agarrar("panelPerfil").hidden = true;
   } else {
     agarrar("bloqueLogin").hidden = true;
     agarrar("barraUsuario").hidden = !requiereCuenta || !miCuenta;
     agarrar("panelGuardar").hidden = nombre !== "guardar";
     agarrar("panelOfuscar").hidden = nombre !== "ofuscar";
     agarrar("panelPro").hidden = nombre !== "pro";
+    agarrar("panelPerfil").hidden = nombre !== "perfil";
   }
 }
 
@@ -1077,6 +1103,7 @@ Window:SelectTab(1)
 
 function formatearRestante(expiraEn) {
   let diff = Math.max(0, expiraEn - Date.now());
+  if (diff > 172800000) return `${Math.floor(diff / 86400000)} ${t("dias")}`;
   let horas = Math.floor(diff / 3600000);
   let mins = Math.floor((diff % 3600000) / 60000);
   return `${horas}h ${mins}m`;
@@ -1096,7 +1123,7 @@ function pintarEstadoPro() {
   }
   if (textoPro) {
     textoPro.textContent = activo
-      ? `${t("planProActivo")} (${formatearRestante(proHasta)})`
+      ? `${proPorVerif ? t("proPorVerif") : t("planProActivo")} (${formatearRestante(proHasta)})`
       : t("planGratis");
   }
   if (btnPro) {
@@ -1175,6 +1202,7 @@ async function jalarDeLaNube() {
 
     esPro = Boolean(datos.esPro);
     proHasta = Number(datos.expiraEn || 0);
+    proPorVerif = datos.proFuente === "verificacion";
     misScripts = Array.isArray(datos.scripts) ? datos.scripts : [];
 
     pintarEstadoPro();
@@ -1218,6 +1246,9 @@ function pintarListaScripts() {
     let badgeEstado = item.pausado
       ? `<span class="badge-script rojo">${escaparHtml(t("pausado"))}</span>`
       : `<span class="badge-script verde">${escaparHtml(t("activo"))}</span>`;
+    let badgePriv = item.privado
+      ? `<span class="badge-script rojo">${escaparHtml(t("visPrivado"))}</span>`
+      : "";
     let badgeAnti = item.antiNav ? `<span class="badge-script azul">Anti-Browser</span>` : "";
     let badgeVistas = typeof item.vistas === "number"
       ? `<span class="badge-script">${item.vistas} ${escaparHtml(t("ejecuciones"))}</span>`
@@ -1229,12 +1260,14 @@ function pintarListaScripts() {
         <div class="info-script">
           <div class="fila-titulo-script">
             <strong class="nombre-script">${escaparHtml(item.titulo || item.id)}</strong>
-            <div class="badges-script">${badgeEstado}${badgeAnti}${badgeVistas}</div>
+            <div class="badges-script">${badgePriv}${badgeEstado}${badgeAnti}${badgeVistas}</div>
           </div>
-          <code class="linea-loadstring">${escaparHtml(item.loadstring)}</code>
+          ${item.privado
+            ? `<p class="nota-privado">${escaparHtml(t("scriptPrivadoNota"))}</p>`
+            : `<code class="linea-loadstring">${escaparHtml(item.loadstring)}</code>`}
           <div class="acciones-script">
-            <button class="btn-azul btn-mini" type="button" data-accion="copiar">${escaparHtml(t("copiar"))}</button>
-            <a class="btn-gris btn-mini link-externo" href="${escaparHtml(item.shareUrl || (miApi + "/s/" + item.id))}" target="_blank" rel="noopener noreferrer">${escaparHtml(t("compartir"))}</a>
+            ${item.privado ? "" : `<button class="btn-azul btn-mini" type="button" data-accion="copiar">${escaparHtml(t("copiar"))}</button>
+            <a class="btn-gris btn-mini link-externo" href="${escaparHtml(item.shareUrl || (miApi + "/s/" + item.id))}" target="_blank" rel="noopener noreferrer">${escaparHtml(t("compartir"))}</a>`}
             <button class="btn-gris btn-mini" type="button" data-accion="editar">${escaparHtml(t("editar"))}</button>
             <button class="btn-gris btn-mini" type="button" data-accion="toggle">${escaparHtml(item.pausado ? t("activar") : t("pausar"))}</button>
             <button class="btn-gris btn-mini" type="button" data-accion="bajar">.lua</button>
@@ -1258,6 +1291,7 @@ function cancelarEdicion() {
   agarrar("cajaPortada").value = "";
   agarrar("cajaCodigo").value = "";
   agarrar("checkAntiNav").checked = false;
+  agarrar("visPublico").checked = true;
   actualizarPreviewPortada("");
 }
 
@@ -1283,6 +1317,7 @@ async function subirOEditarScript() {
   let portadaInput = agarrar("cajaPortada").value.trim();
   let code = agarrar("cajaCodigo").value.trim();
   let antiNav = agarrar("checkAntiNav").checked;
+  let privado = agarrar("visPrivado").checked;
 
   if (!code) {
     avisar("avisoGuardar", t("pegaCodigo"), false);
@@ -1325,7 +1360,8 @@ async function subirOEditarScript() {
         code,
         alias: editandoId ? "" : alias,
         antiNav,
-        portada
+        portada,
+        privado
       })
     });
     let datos = await resp.json().catch(() => ({}));
@@ -1353,6 +1389,7 @@ async function manejarAccionScript(e) {
   let accion = btn.getAttribute("data-accion");
 
   if (accion === "copiar") {
+    if (item.privado) return;
     copiarTexto(item.loadstring, btn);
     return;
   }
@@ -1383,6 +1420,7 @@ async function manejarAccionScript(e) {
       agarrar("cajaPortada").value = datos.portada || "";
       agarrar("cajaCodigo").value = datos.code || "";
       agarrar("checkAntiNav").checked = Boolean(datos.antiNav);
+      agarrar(datos.privado ? "visPrivado" : "visPublico").checked = true;
       actualizarPreviewPortada(datos.portada || "");
       avisar("avisoGuardar", "");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1443,6 +1481,298 @@ async function manejarAccionScript(e) {
       avisar("avisoGuardar", err.message, false);
     }
   }
+}
+
+async function llamarApi(ruta, opciones = {}) {
+  let token = await miCuenta.getIdToken();
+  let resp = await fetch(miApi + ruta, {
+    method: opciones.method || "GET",
+    headers: Object.assign(
+      { Authorization: "Bearer " + token },
+      opciones.body ? { "Content-Type": "application/json" } : {}
+    ),
+    body: opciones.body ? JSON.stringify(opciones.body) : undefined
+  });
+  let datos = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(datos.error || "Error");
+  return datos;
+}
+
+function esAdmin() {
+  return Boolean(miCuenta && miCuenta.email && miCuenta.email.toLowerCase() === correoAdmin && miCuenta.emailVerified);
+}
+
+function estoyVerificado() {
+  return Number(miVerif.verificadoHasta || 0) > Date.now();
+}
+
+function armarGridRedes() {
+  let grid = agarrar("gridRedes");
+  if (!grid || grid.childElementCount) return;
+  grid.innerHTML = redesSociales.map((r) => `
+    <label class="campo-red">
+      <span class="etiqueta-red"><span class="punto-red" style="background:${r.color}"></span>${escapar(r.nombre)}</span>
+      <input type="text" class="campo" data-red="${r.clave}" placeholder="${escapar(r.ph)}" autocomplete="off" maxlength="120">
+    </label>
+  `).join("");
+}
+
+function leerFormPerfil() {
+  let redes = {};
+  document.querySelectorAll("#gridRedes [data-red]").forEach((el) => {
+    let v = el.value.trim();
+    if (v) redes[el.getAttribute("data-red")] = v;
+  });
+  return {
+    nombre: agarrar("cajaPerfilNombre").value.trim(),
+    usuario: limpiarUsuario(agarrar("cajaPerfilUsuario").value),
+    descripcion: agarrar("cajaPerfilDesc").value.trim(),
+    avatar: agarrar("cajaPerfilAvatar").value.trim(),
+    redes,
+    publico: !agarrar("perfilPrivado").checked
+  };
+}
+
+function llenarFormPerfil(p) {
+  armarGridRedes();
+  let perfil = p || {};
+  agarrar("cajaPerfilNombre").value = perfil.nombre || (miCuenta ? miCuenta.displayName || "" : "");
+  agarrar("cajaPerfilUsuario").value = perfil.usuario || "";
+  agarrar("cajaPerfilDesc").value = perfil.descripcion || "";
+  agarrar("cajaPerfilAvatar").value = perfil.avatar || "";
+  document.querySelectorAll("#gridRedes [data-red]").forEach((el) => {
+    el.value = (perfil.redes && perfil.redes[el.getAttribute("data-red")]) || "";
+  });
+  agarrar(perfil.publico === false ? "perfilPrivado" : "perfilPublico").checked = true;
+}
+
+function pintarVistaPerfil() {
+  let vista = agarrar("vistaPerfil");
+  if (!vista || !miCuenta) return;
+  let datos = leerFormPerfil();
+  let avatar = normalizarAvatar(datos.avatar) || "";
+  let redes = {};
+  Object.entries(datos.redes).forEach(([k, v]) => {
+    if (enlaceRed(k, v).ok) redes[k] = v;
+  });
+  vista.innerHTML = htmlTarjetaPerfil(
+    Object.assign({}, datos, { avatar, redes }),
+    { verificado: estoyVerificado(), fotoRespaldo: miCuenta.photoURL || "", mostrarPrivado: true },
+    t
+  );
+  let contador = agarrar("contadorDesc");
+  if (contador) contador.textContent = `${datos.descripcion.length}/200`;
+}
+
+function pintarPerfil() {
+  if (!agarrar("panelPerfil")) return;
+  let insBarra = agarrar("insigniaBarra");
+  if (insBarra) {
+    insBarra.innerHTML = estoyVerificado() ? insigniaSvg(16) : "";
+    insBarra.hidden = !estoyVerificado();
+  }
+  if (!miCuenta) return;
+
+  pintarVistaPerfil();
+
+  let link = agarrar("linkVerPerfil");
+  if (link) {
+    let u = miPerfil && miPerfil.usuario;
+    link.hidden = !u;
+    if (u) link.href = "perfil.html?u=" + encodeURIComponent(u);
+  }
+
+  let grande = agarrar("insigniaGrande");
+  if (grande) {
+    grande.innerHTML = insigniaSvg(40);
+    grande.classList.toggle("apagada", !estoyVerificado());
+  }
+
+  let estado = agarrar("estadoVerif");
+  let sol = miVerif.solicitud;
+  let texto = t("estNinguna");
+  if (estoyVerificado()) {
+    texto = `${t("estVerificado")} ${diasRestantes(miVerif.verificadoHasta)} ${t("dias")}`;
+    if (sol && sol.estado === "pendiente") texto += " · " + t("estPendiente");
+  } else if (sol && sol.estado === "pendiente") {
+    texto = t("estPendiente");
+  } else if (sol && sol.estado === "rechazada") {
+    texto = t("estRechazada");
+  } else if (Number(miVerif.verificadoHasta || 0) > 0) {
+    texto = t("estVencida");
+  }
+  if (estado) {
+    estado.textContent = texto;
+    estado.classList.toggle("ok", estoyVerificado());
+  }
+
+  let btn = agarrar("btnEnviarVerif");
+  if (btn) {
+    let sp = btn.querySelector("span");
+    if (sp) sp.textContent = estoyVerificado() ? t("btnRenovarVerif") : t("btnEnviarVerif");
+    btn.disabled = Boolean(sol && sol.estado === "pendiente");
+  }
+
+  let admin = agarrar("panelAdmin");
+  if (admin) admin.hidden = !esAdmin();
+
+  document.querySelectorAll("#btnIrVerif .insignia-wrap").forEach((el) => {
+    el.innerHTML = insigniaSvg(18);
+  });
+}
+
+async function jalarPerfil() {
+  if (!miCuenta) return;
+  try {
+    let datos = await llamarApi("/api/perfil");
+    miPerfil = datos.perfil || null;
+    miVerif = datos.verificacion || { verificadoHasta: 0, solicitud: null };
+  } catch (err) {
+    miPerfil = null;
+    miVerif = { verificadoHasta: 0, solicitud: null };
+  }
+  llenarFormPerfil(miPerfil);
+  pintarPerfil();
+}
+
+async function guardarPerfil() {
+  if (!miCuenta) return;
+  let datos = leerFormPerfil();
+
+  if (!datos.nombre) return avisar("avisoPerfil", t("errNombre"), false);
+  if (!validarUsuario(datos.usuario)) return avisar("avisoPerfil", t("errUsuario"), false);
+
+  let avatar = normalizarAvatar(datos.avatar);
+  if (avatar === null) return avisar("avisoPerfil", t("errAvatar"), false);
+  datos.avatar = avatar;
+
+  for (let [clave, valor] of Object.entries(datos.redes)) {
+    if (!enlaceRed(clave, valor).ok) {
+      let red = redesSociales.find((r) => r.clave === clave);
+      return avisar("avisoPerfil", `${t("errRed")} ${red ? red.nombre : clave}.`, false);
+    }
+  }
+
+  avisar("avisoPerfil", t("guardandoPerfil"), true);
+  try {
+    let resp = await llamarApi("/api/perfil", { method: "PUT", body: datos });
+    miPerfil = resp.perfil || datos;
+    llenarFormPerfil(miPerfil);
+    pintarPerfil();
+    avisar("avisoPerfil", t("perfilGuardado"), true);
+  } catch (err) {
+    avisar("avisoPerfil", err.message, false);
+  }
+}
+
+async function enviarVerificacion() {
+  if (!miCuenta) return;
+  if (!miPerfil || !miPerfil.usuario) return avisar("avisoVerif", t("errPerfilAntes"), false);
+
+  let video = validarVideo(agarrar("cajaVideoVerif").value);
+  if (!video) return avisar("avisoVerif", t("errVideo"), false);
+
+  let btn = agarrar("btnEnviarVerif");
+  btn.disabled = true;
+  avisar("avisoVerif", t("enviandoVerif"), true);
+  try {
+    let renovacion = estoyVerificado();
+    let resp = await llamarApi("/api/verificacion", { method: "POST", body: { video } });
+    miVerif = resp.verificacion || miVerif;
+    await enviarCorreoVerificacion({
+      usuario: miPerfil.usuario,
+      nombre: miPerfil.nombre,
+      correo: miCuenta.email,
+      uid: miCuenta.uid,
+      video,
+      renovacion
+    }).catch(() => false);
+    agarrar("cajaVideoVerif").value = "";
+    pintarPerfil();
+    avisar("avisoVerif", t("verifEnviada"), true);
+  } catch (err) {
+    btn.disabled = false;
+    avisar("avisoVerif", err.message, false);
+  }
+}
+
+async function cargarAdmin() {
+  if (!esAdmin()) return;
+  let lista = agarrar("listaAdmin");
+  try {
+    let datos = await llamarApi("/api/admin/verificaciones");
+    let items = Array.isArray(datos.solicitudes) ? datos.solicitudes : [];
+    if (!items.length) {
+      lista.innerHTML = `<p class="vacio">${escapar(t("sinSolicitudes"))}</p>`;
+      return;
+    }
+    lista.innerHTML = items.map((it) => `
+      <div class="tarjeta-script" data-uid="${escapar(it.uid)}">
+        <div class="info-script">
+          <div class="fila-titulo-script">
+            <strong class="nombre-script">@${escapar(it.usuario || "?")} ${Number(it.verificadoHasta || 0) > Date.now() ? insigniaSvg(16) : ""}</strong>
+            <div class="badges-script"><span class="badge-script">${escapar(new Date(it.fecha || Date.now()).toLocaleString())}</span></div>
+          </div>
+          <span class="correo-u">${escapar(it.nombre || "")} · ${escapar(it.correo || "")}</span>
+          <div class="acciones-script">
+            <a class="btn-gris btn-mini link-externo" href="${escapar(validarVideo(it.video) || "#")}" target="_blank" rel="noopener noreferrer nofollow">${escapar(t("verVideo"))}</a>
+            <button class="btn-azul btn-mini" type="button" data-admin="aprobar">${escapar(t("aprobar"))}</button>
+            <button class="btn-gris btn-mini btn-peligro" type="button" data-admin="rechazar">${escapar(t("rechazar"))}</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) {
+    avisar("avisoAdmin", err.message, false);
+  }
+}
+
+async function accionAdmin(cuerpo) {
+  try {
+    await llamarApi("/api/admin/verificar", { method: "POST", body: cuerpo });
+    avisar("avisoAdmin", t("accionHecha"), true);
+    await cargarAdmin();
+    if (cuerpo.uid === miCuenta.uid || cuerpo.usuario === (miPerfil && miPerfil.usuario)) {
+      await jalarPerfil();
+      await jalarDeLaNube();
+    }
+  } catch (err) {
+    avisar("avisoAdmin", err.message, false);
+  }
+}
+
+function iniciarEventosPerfil() {
+  armarGridRedes();
+  agarrar("tabPerfil")?.addEventListener("click", () => {
+    cambiarTab("perfil");
+    if (esAdmin()) cargarAdmin();
+  });
+  agarrar("panelPerfil")?.addEventListener("input", (e) => {
+    if (e.target.closest("#cajaVideoVerif, #cajaQuitarUsuario")) return;
+    pintarVistaPerfil();
+  });
+  agarrar("panelPerfil")?.addEventListener("change", (e) => {
+    if (e.target.name === "visPerfil") pintarVistaPerfil();
+  });
+  agarrar("btnGuardarPerfil")?.addEventListener("click", guardarPerfil);
+  agarrar("btnEnviarVerif")?.addEventListener("click", enviarVerificacion);
+  agarrar("btnRecargarAdmin")?.addEventListener("click", cargarAdmin);
+  agarrar("listaAdmin")?.addEventListener("click", (e) => {
+    let btn = e.target.closest("button[data-admin]");
+    if (!btn) return;
+    let card = btn.closest("[data-uid]");
+    if (!card) return;
+    accionAdmin({ uid: card.getAttribute("data-uid"), accion: btn.getAttribute("data-admin") });
+  });
+  agarrar("btnQuitarVerif")?.addEventListener("click", () => {
+    let usuario = limpiarUsuario(agarrar("cajaQuitarUsuario").value);
+    if (!validarUsuario(usuario)) return avisar("avisoAdmin", t("errUsuario"), false);
+    accionAdmin({ usuario, accion: "quitar" });
+  });
+  agarrar("btnIrVerif")?.addEventListener("click", () => {
+    cambiarTab("perfil");
+    agarrar("cajaVideoVerif")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
 }
 
 function abrirModalLegal(tipo) {
@@ -1681,6 +2011,7 @@ prepararCursor();
 prepararMusica();
 prepararPantallaCarga();
 iniciarEventos();
+iniciarEventosPerfil();
 aplicarIdioma();
 cambiarTab("generar");
 
@@ -1697,11 +2028,21 @@ onAuthStateChanged(auth, async (user) => {
 
     cambiarTab(tabActual);
     await jalarDeLaNube();
+    await jalarPerfil();
     await canjearProSiVuelve();
+    if (new URLSearchParams(window.location.search).get("admin") === "1" && esAdmin()) {
+      cambiarTab("perfil");
+      await cargarAdmin();
+      agarrar("panelAdmin")?.scrollIntoView({ behavior: "smooth" });
+    }
   } else {
     esPro = false;
     proHasta = 0;
     misScripts = [];
+    miPerfil = null;
+    miVerif = { verificadoHasta: 0, solicitud: null };
+    proPorVerif = false;
+    pintarPerfil();
     cancelarEdicion();
     pintarEstadoPro();
     pintarListaScripts();

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil · LoadstringGenerator</title>
+  <meta name="description" content="Perfil de creador de scripts en LoadstringGenerator.">
+  <meta name="theme-color" content="#335FFF">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+  <header class="barra-arriba">
+    <a class="marca marca-link" href="./">
+      <video class="logo-video" src="logovideo.mp4" autoplay loop muted playsinline></video>
+    </a>
+    <div class="acciones-arriba">
+      <a class="btn-azul btn-chico link-externo" href="./" id="linkInicio">LoadstringGenerator</a>
+    </div>
+  </header>
+
+  <main class="centro">
+    <div class="tarjeta">
+      <div class="cuerpo">
+        <section class="seccion">
+          <div id="perfilPublico" class="tarjeta-perfil">
+            <p id="estadoCargaPerfil" class="perfil-desc">Cargando perfil...</p>
+          </div>
+          <div id="bloqueScripts" hidden>
+            <div class="cabeza-lista">
+              <span id="tituloScripts" class="titulo-lista">Scripts públicos</span>
+              <span id="totalPublicos" class="contador">0</span>
+            </div>
+            <div id="listaPublicos" class="lista-scripts"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p class="nota-pie">LoadstringGenerator es una herramienta independiente para alojar, formatear y ofuscar scripts Lua/Luau. No está afiliada, asociada ni respaldada por Roblox Corporation.</p>
+  </footer>
+
+  <script type="module" src="perfil-pagina.js?v=1"></script>
+</body>
+</html>

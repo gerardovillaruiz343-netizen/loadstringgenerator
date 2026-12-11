@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -103,6 +103,13 @@
             <path d="m15.5 7.5 3 3L22 7l-3-3"/>
           </svg>
           <span data-i18n="tabKey">Key System</span>
+        </button>
+        <button id="tabPerfil" class="pestana" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21a8 8 0 0 1 16 0"/>
+          </svg>
+          <span data-i18n="tabPerfil">Perfil</span>
         </button>
         <button id="tabPro" class="pestana" type="button">
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
@@ -247,6 +254,7 @@
             <div class="datos-usuario">
               <div class="fila-nombre">
                 <span id="nombreUsuario" class="nombre-u"></span>
+                <span id="insigniaBarra" class="insignia-wrap" hidden></span>
                 <span id="estadoPlanMini" class="etiqueta-plan">Gratis</span>
               </div>
               <span id="correoUsuario" class="correo-u"></span>
@@ -336,6 +344,26 @@
             data-i18n-placeholder="phCodigo"
             placeholder="Pega tu código aquí..."
           ></textarea>
+
+          <div class="grupo-campo">
+            <span class="etiqueta" data-i18n="lblVisibilidad">Visibilidad del script</span>
+            <div class="selector-vis" role="radiogroup">
+              <label class="opcion-vis">
+                <input type="radio" name="visScript" id="visPublico" value="publico" checked>
+                <span class="tarjeta-vis">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>
+                  <span><strong data-i18n="visPublico">Público</strong><small data-i18n="visPublicoSub">Tiene link y aparece en tu perfil</small></span>
+                </span>
+              </label>
+              <label class="opcion-vis">
+                <input type="radio" name="visScript" id="visPrivado" value="privado">
+                <span class="tarjeta-vis">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span><strong data-i18n="visPrivado">Privado</strong><small data-i18n="visPrivadoSub">Sin link, solo tú lo puedes ver</small></span>
+                </span>
+              </label>
+            </div>
+          </div>
 
           <label class="caja-check">
             <input type="checkbox" id="checkAntiNav">
@@ -459,6 +487,124 @@
           </div>
         </section>
 
+        <section id="panelPerfil" class="seccion" hidden>
+          <div class="encabezado-sec">
+            <h2 class="titulo-sec" data-i18n="titPerfil">Tu perfil</h2>
+            <p class="sub-sec" data-i18n="subPerfil">Quien entre a la página de tus scripts podrá ver tu perfil, tus redes y tus scripts públicos.</p>
+          </div>
+
+          <div id="vistaPerfil" class="tarjeta-perfil"></div>
+
+          <div class="grid-dos">
+            <div class="grupo-campo">
+              <label class="etiqueta" for="cajaPerfilNombre" data-i18n="lblPerfilNombre">Nombre</label>
+              <input type="text" id="cajaPerfilNombre" class="campo" maxlength="40" autocomplete="off" data-i18n-placeholder="phPerfilNombre" placeholder="Tu nombre">
+            </div>
+            <div class="grupo-campo">
+              <label class="etiqueta" for="cajaPerfilUsuario" data-i18n="lblPerfilUsuario">Nombre de usuario</label>
+              <div class="campo-arroba">
+                <span>@</span>
+                <input type="text" id="cajaPerfilUsuario" class="campo" maxlength="20" autocomplete="off" placeholder="tu_usuario">
+              </div>
+            </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label class="etiqueta" for="cajaPerfilDesc" data-i18n="lblPerfilDesc">Descripción</label>
+            <textarea id="cajaPerfilDesc" class="campo area-desc" maxlength="200" data-i18n-placeholder="phPerfilDesc" placeholder="Cuéntale a la gente quién eres y qué scripts haces..."></textarea>
+            <span id="contadorDesc" class="contador-mini">0/200</span>
+          </div>
+
+          <div class="grupo-campo">
+            <label class="etiqueta" for="cajaPerfilAvatar" data-i18n="lblPerfilAvatar">Foto de perfil (Imgur, opcional)</label>
+            <input type="url" id="cajaPerfilAvatar" class="campo" autocomplete="off" placeholder="https://i.imgur.com/tuFoto.png">
+          </div>
+
+          <span class="etiqueta" data-i18n="lblRedes">Redes sociales</span>
+          <div id="gridRedes" class="grid-redes"></div>
+
+          <div class="grupo-campo">
+            <span class="etiqueta" data-i18n="lblVisPerfil">Visibilidad del perfil</span>
+            <div class="selector-vis" role="radiogroup">
+              <label class="opcion-vis">
+                <input type="radio" name="visPerfil" id="perfilPublico" value="publico" checked>
+                <span class="tarjeta-vis">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span><strong data-i18n="visPublico">Público</strong><small data-i18n="perfilPublicoSub">Se muestra en los links de tus scripts</small></span>
+                </span>
+              </label>
+              <label class="opcion-vis">
+                <input type="radio" name="visPerfil" id="perfilPrivado" value="privado">
+                <span class="tarjeta-vis">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10 10 0 0 1 12 19c-7 0-10-7-10-7a18 18 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9 9 0 0 1 12 4c7 0 10 7 10 7a18 18 0 0 1-2.16 3.19"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                  <span><strong data-i18n="visPrivado">Privado</strong><small data-i18n="perfilPrivadoSub">Tus scripts no mostrarán tu perfil</small></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="fila-botones">
+            <button id="btnGuardarPerfil" class="btn-azul" type="button">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span data-i18n="btnGuardarPerfil">Guardar perfil</span>
+            </button>
+            <a id="linkVerPerfil" class="btn-gris link-externo" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span data-i18n="verPerfil">Ver mi perfil</span>
+            </a>
+          </div>
+          <p id="avisoPerfil" class="aviso" hidden></p>
+
+          <div class="caja-verificacion">
+            <div class="cabeza-verif">
+              <span id="insigniaGrande" class="insignia-wrap grande"></span>
+              <div>
+                <h3 class="titulo-verif" data-i18n="titVerif">Verificación de perfil</h3>
+                <p id="estadoVerif" class="estado-verif"></p>
+              </div>
+            </div>
+
+            <div class="grid-dos">
+              <div class="bloque-verif">
+                <strong data-i18n="verifBeneficios">Beneficios</strong>
+                <ul class="lista-verif">
+                  <li data-i18n="verifB1">Palomita azul en tu perfil y en la página de tus scripts</li>
+                  <li data-i18n="verifB2">Plan Pro gratis mientras sigas verificado (1 mes por video)</li>
+                </ul>
+              </div>
+              <div class="bloque-verif">
+                <strong data-i18n="verifReglas">Cómo conseguirla y mantenerla</strong>
+                <ul class="lista-verif">
+                  <li data-i18n="verifR1">Sube un video a YouTube o TikTok promocionando LoadstringGenerator</li>
+                  <li data-i18n="verifR2">O muestra cómo usas un link /raw/ en un loadstring dentro de un script de Roblox</li>
+                  <li data-i18n="verifR3">Cada mes debes subir un video nuevo; si no, se quita la verificación</li>
+                </ul>
+              </div>
+            </div>
+
+            <label class="etiqueta" for="cajaVideoVerif" data-i18n="lblVideoVerif">Link de tu video (YouTube o TikTok)</label>
+            <input type="url" id="cajaVideoVerif" class="campo" autocomplete="off" placeholder="https://www.tiktok.com/@usuario/video/...">
+            <button id="btnEnviarVerif" class="btn-azul" type="button">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span data-i18n="btnEnviarVerif">Enviar para revisión</span>
+            </button>
+            <p id="avisoVerif" class="aviso" hidden></p>
+          </div>
+
+          <div id="panelAdmin" class="caja-admin" hidden>
+            <div class="cabeza-lista">
+              <span class="titulo-lista" data-i18n="titAdmin">Solicitudes de verificación</span>
+              <button id="btnRecargarAdmin" class="btn-gris btn-mini" type="button" data-i18n="recargar">Recargar</button>
+            </div>
+            <div id="listaAdmin" class="lista-scripts"></div>
+            <div class="fila-quitar">
+              <input type="text" id="cajaQuitarUsuario" class="campo" placeholder="@usuario" autocomplete="off">
+              <button id="btnQuitarVerif" class="btn-gris btn-mini btn-peligro" type="button" data-i18n="quitarVerif">Quitar verificación</button>
+            </div>
+            <p id="avisoAdmin" class="aviso" hidden></p>
+          </div>
+        </section>
+
         <section id="panelPro" class="seccion" hidden>
           <div class="encabezado-sec">
             <h2 class="titulo-sec" data-i18n="titPro">Plan Pro (24 Horas Gratis)</h2>
@@ -488,6 +634,10 @@
           </div>
 
           <p id="avisoPro" class="aviso" hidden></p>
+          <button id="btnIrVerif" class="caja-tip-verif" type="button">
+            <span class="insignia-wrap"></span>
+            <span data-i18n="tipVerifPro">¿Haces videos? Verifica tu perfil y obtén Pro gratis cada mes.</span>
+          </button>
 
           <div class="tabla-wrap">
             <table class="tabla-pro">
@@ -573,6 +723,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=9"></script>
+  <script type="module" src="script.js?v=10"></script>
 </body>
 </html>
