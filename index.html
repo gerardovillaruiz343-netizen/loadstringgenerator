@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -167,6 +167,185 @@
             <p class="sub-sec" data-i18n="subKey">Crea una plantilla Luau con ventana de llave para monetizar tus propios scripts.</p>
           </div>
 
+          <div id="subtabsKey" class="subtabs" role="tablist">
+            <button class="subtab activa" type="button" data-sub="config"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="ksSubConfig">Configurar</span></button>
+            <button class="subtab" type="button" data-sub="llaves"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span data-i18n="ksSubLlaves">Llaves</span></button>
+            <button class="subtab" type="button" data-sub="stats"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span data-i18n="ksSubStats">Estadísticas</span></button>
+            <button class="subtab" type="button" data-sub="codigo"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span data-i18n="ksSubCodigo">Código</span></button>
+          </div>
+
+          <div id="ksLogin" class="caja-login" hidden>
+            <div class="candado-circulo">
+              <svg class="icono-grande" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 class="titulo-sec" data-i18n="ksLoginTit">Inicia sesión para usar el Key System en la nube</h3>
+            <p class="sub-sec" data-i18n="ksLoginSub">Tus llaves se guardan y validan en el servidor.</p>
+            <button id="ksBtnLogin" class="btn-azul" type="button"><span data-i18n="ksLoginBtn">Iniciar sesión con Google</span></button>
+          </div>
+
+          <div id="ksSelectorFila" class="fila-selector" hidden>
+            <label class="etiqueta" for="ksSelectProyecto" data-i18n="ksProyecto">Proyecto</label>
+            <select id="ksSelectProyecto" class="campo"></select>
+            <p id="ksLimite" class="nota-mini" hidden></p>
+          </div>
+
+          <div id="ksConfig" class="seccion" hidden>
+            <p id="ksVacio" class="vacio" data-i18n="ksSinProyectos" hidden>Aún no tienes proyectos.</p>
+            <div class="grid-dos">
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksNombre" data-i18n="ksNombre">Nombre del Hub / Script</label>
+                <input id="ksNombre" class="campo" maxlength="40" autocomplete="off" placeholder="MiHub VIP">
+              </div>
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksServicio" data-i18n="ksServicio">Cómo consiguen la llave</label>
+                <select id="ksServicio" class="campo">
+                  <option value="lootlabs" data-i18n="ksSrvLootlabs">LootLabs</option>
+                  <option value="workink" data-i18n="ksSrvWorkink">Work.ink</option>
+                  <option value="linkvertise" data-i18n="ksSrvLinkvertise">Linkvertise</option>
+                  <option value="propio" data-i18n="ksSrvPropio">Link propio</option>
+                </select>
+              </div>
+            </div>
+            <div class="grupo-campo">
+              <label class="etiqueta" for="ksLink" data-i18n="ksLink">Tu link de monetización</label>
+              <input id="ksLink" class="campo" type="url" autocomplete="off" placeholder="https://...">
+              <span class="nota-mini" data-i18n="ksLinkVacio">Déjalo vacío si solo vas a repartir llaves manuales.</span>
+            </div>
+            <div id="ksTokenLvFila" class="grupo-campo" hidden>
+              <label class="etiqueta" for="ksTokenLv" data-i18n="ksTokenLv">Token anti-bypass de Linkvertise</label>
+              <input id="ksTokenLv" class="campo" type="password" autocomplete="off">
+            </div>
+            <div class="grid-tres">
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksTiempo" data-i18n="ksTiempo">Tiempo mínimo (segundos)</label>
+                <input id="ksTiempo" class="campo" type="number" min="0" max="600" step="1">
+              </div>
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksDuracion" data-i18n="ksDuracion">Duración (horas)</label>
+                <input id="ksDuracion" class="campo" type="number" min="0" max="8760" step="1">
+              </div>
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksPago" data-i18n="ksPago">Pago por llave (USD)</label>
+                <input id="ksPago" class="campo" type="number" min="0" max="100" step="0.001">
+              </div>
+            </div>
+            <div class="grid-dos">
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksDiscord" data-i18n="ksDiscord">Botón de Discord</label>
+                <input id="ksDiscord" class="campo" type="url" autocomplete="off" placeholder="https://discord.gg/...">
+              </div>
+              <div class="grupo-campo">
+                <label class="etiqueta" for="ksWeb" data-i18n="ksWeb">Botón de Web</label>
+                <input id="ksWeb" class="campo" type="url" autocomplete="off" placeholder="https://...">
+              </div>
+            </div>
+            <div class="lista-checks">
+              <label class="caja-check"><input type="checkbox" id="ksUnUso"><span data-i18n="ksUnUso">De un solo uso</span></label>
+              <label class="caja-check solo-pro"><input type="checkbox" id="ksAtar"><span data-i18n="ksAtar">Atar a jugador</span> <span class="etiqueta-pro" data-i18n="ksPro">PRO</span></label>
+              <label class="caja-check solo-pro"><input type="checkbox" id="ksFirmas"><span data-i18n="ksFirmas">Respuestas firmadas</span> <span class="etiqueta-pro" data-i18n="ksPro">PRO</span></label>
+              <label class="caja-check"><input type="checkbox" id="ksPausado"><span data-i18n="ksPausado">Pausar Key System</span></label>
+            </div>
+            <div class="fila-botones">
+              <button id="ksBtnGuardar" class="btn-azul" type="button"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Guardar</span></button>
+              <button id="ksBtnBorrar" class="btn-gris btn-peligro" type="button" hidden><span data-i18n="ksBorrar">Borrar proyecto</span></button>
+            </div>
+            <p id="ksAvisoConfig" class="aviso" hidden></p>
+
+            <div id="ksInfo" class="caja-info-ks" hidden>
+              <div class="dato-ks">
+                <span class="etiqueta" data-i18n="ksLinkJugadores">Link para que los jugadores consigan la llave</span>
+                <div class="fila-copia"><code id="ksUrlJugadores"></code><button class="btn-gris btn-mini" type="button" data-copiar="ksUrlJugadores" data-i18n="ksCopiar">Copiar</button></div>
+              </div>
+              <div class="dato-ks">
+                <span id="ksTextoDestino" class="etiqueta"></span>
+                <div class="fila-copia"><code id="ksUrlDestino"></code><button class="btn-gris btn-mini" type="button" data-copiar="ksUrlDestino" data-i18n="ksCopiar">Copiar</button></div>
+              </div>
+              <div class="grid-dos">
+                <div class="dato-ks">
+                  <span class="etiqueta" data-i18n="ksIdProyecto">ID del proyecto</span>
+                  <div class="fila-copia"><code id="ksIdTexto"></code><button class="btn-gris btn-mini" type="button" data-copiar="ksIdTexto" data-i18n="ksCopiar">Copiar</button></div>
+                </div>
+                <div class="dato-ks">
+                  <span class="etiqueta" data-i18n="ksSecreto">Secreto de firma</span>
+                  <div class="fila-copia"><code id="ksSecretoTexto"></code><button id="ksBtnVerSecreto" class="btn-gris btn-mini" type="button">Mostrar</button><button class="btn-gris btn-mini" type="button" data-copiar="ksSecretoTexto" data-i18n="ksCopiar">Copiar</button></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="ksNegraCaja" class="caja-negra solo-pro" hidden>
+              <div class="cabeza-lista">
+                <span class="titulo-lista"><span data-i18n="ksNegra">Lista negra</span> <span class="etiqueta-pro" data-i18n="ksPro">PRO</span></span>
+              </div>
+              <p class="nota-mini" data-i18n="ksNegraSub">Bloquea jugadores o dispositivos.</p>
+              <div class="fila-negra">
+                <select id="ksNegraTipo" class="campo"><option value="u" data-i18n="ksTipoU">UserId</option><option value="h" data-i18n="ksTipoH">HWID</option></select>
+                <input id="ksNegraValor" class="campo" autocomplete="off" placeholder="123456789">
+                <button id="ksBtnNegra" class="btn-gris" type="button" data-i18n="ksAgregar">Agregar</button>
+              </div>
+              <div id="ksNegraLista" class="lista-negra"></div>
+              <p id="ksAvisoNegra" class="aviso" hidden></p>
+            </div>
+          </div>
+
+          <div id="ksLlaves" class="seccion" hidden>
+            <div class="caja-crear-llaves">
+              <span class="titulo-lista" data-i18n="ksCrearLlaves">Crear llaves manuales</span>
+              <div class="grid-tres">
+                <div class="grupo-campo">
+                  <label class="etiqueta" for="ksCantidad" data-i18n="ksCantidad">Cantidad</label>
+                  <input id="ksCantidad" class="campo" type="number" min="1" max="50" value="1">
+                </div>
+                <div class="grupo-campo">
+                  <label class="etiqueta" for="ksDurManual" data-i18n="ksDurManual">Duración</label>
+                  <input id="ksDurManual" class="campo" type="number" min="0" max="87600" value="24">
+                </div>
+                <div class="grupo-campo">
+                  <label class="etiqueta" for="ksNotaManual" data-i18n="ksNota">Nota</label>
+                  <input id="ksNotaManual" class="campo" maxlength="60" autocomplete="off" data-i18n-placeholder="ksPhNota" placeholder="Ej: Venta a Juan">
+                </div>
+              </div>
+              <div class="lista-checks">
+                <label class="caja-check"><input type="checkbox" id="ksUnUsoManual" checked><span data-i18n="ksUnUso">De un solo uso</span></label>
+                <label class="caja-check solo-pro"><input type="checkbox" id="ksAtarManual"><span data-i18n="ksAtar">Atar a jugador</span> <span class="etiqueta-pro" data-i18n="ksPro">PRO</span></label>
+              </div>
+              <button id="ksBtnCrearLlaves" class="btn-azul" type="button"><span data-i18n="ksBtnCrearLlaves">Crear llaves</span></button>
+              <p id="ksAvisoLlaves" class="aviso" hidden></p>
+            </div>
+
+            <div class="cabeza-lista">
+              <span class="titulo-lista" data-i18n="ksSubLlaves">Llaves</span>
+              <span id="ksTotalLlaves" class="contador">0</span>
+            </div>
+            <div id="ksFiltros" class="filtros-ks">
+              <button type="button" class="chip-filtro activa" data-filtro="todas"><span data-i18n="ksFiltroTodas">Todas</span> <em>0</em></button>
+              <button type="button" class="chip-filtro" data-filtro="nueva"><span data-i18n="ksEstNueva">Sin usar</span> <em>0</em></button>
+              <button type="button" class="chip-filtro" data-filtro="usada"><span data-i18n="ksEstUsada">Activa</span> <em>0</em></button>
+              <button type="button" class="chip-filtro" data-filtro="vencida"><span data-i18n="ksEstVencida">Vencida</span> <em>0</em></button>
+              <button type="button" class="chip-filtro" data-filtro="revocada"><span data-i18n="ksEstRevocada">Revocada</span> <em>0</em></button>
+            </div>
+            <div class="fila-buscar-ks">
+              <input id="ksBuscarLlave" class="campo" autocomplete="off" data-i18n-placeholder="ksBuscar" placeholder="Buscar...">
+              <button id="ksBtnCopiarTodas" class="btn-gris" type="button" data-i18n="ksCopiarTodas">Copiar llaves visibles</button>
+            </div>
+            <div id="ksListaLlaves" class="lista-llaves"></div>
+          </div>
+
+          <div id="ksStats" class="seccion" hidden>
+            <div id="ksTiles" class="tiles-ks"></div>
+            <div class="caja-grafica">
+              <div class="cabeza-lista">
+                <span class="titulo-lista"><span data-i18n="ksGrafica">Jugadores únicos por día</span> <span class="nota-mini" data-i18n="ksStat14">últimos 14 días</span></span>
+                <button id="ksVerTabla" class="btn-gris btn-mini" type="button" data-i18n="ksGraficaTabla">Ver tabla</button>
+              </div>
+              <div id="ksGrafica" class="grafica-ks" role="img" aria-label="Jugadores únicos por día"></div>
+              <div id="ksTablaStats" class="tabla-ks" hidden></div>
+            </div>
+            <p class="nota-mini" data-i18n="ksStatsNota">Las estadísticas se guardan cada 30 segundos.</p>
+            <p id="ksAvisoStats" class="aviso" hidden></p>
+          </div>
+
+          <div id="ksCodigo" class="seccion" hidden>
+            <p class="nota-mini" data-i18n="ksCodigoNota">Pronto: la plantilla se conectará a tu proyecto en la nube.</p>
           <label class="etiqueta" for="selectKeyEstilo" data-i18n="lblKeyEstilo">Librería oficial para el Key System (no modifica tu script)</label>
           <select id="selectKeyEstilo" class="campo">
             <option value="fluent" data-i18n="optKeyFluent">Fluent (Oficial - dawid-scripts)</option>
@@ -223,6 +402,7 @@
                 <span data-i18n="copiar">Copiar</span>
               </button>
             </div>
+          </div>
           </div>
         </section>
 
@@ -723,6 +903,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=13"></script>
+  <script type="module" src="script.js?v=15"></script>
 </body>
 </html>

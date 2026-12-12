@@ -1650,3 +1650,468 @@ a.chip-red:hover {
 .insignia-wrap.pegada {
   margin-left: -4px;
 }
+
+.subtabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--oscuro);
+  border: 1px solid var(--borde);
+  overflow-x: auto;
+}
+
+.subtab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-sec);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.subtab:hover {
+  color: var(--texto);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.subtab.activa {
+  background: var(--gris-btn);
+  color: var(--texto);
+  box-shadow: inset 0 -2px 0 var(--azul);
+}
+
+.fila-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nota-mini {
+  font-size: 12px;
+  color: var(--texto-sec);
+  line-height: 1.45;
+}
+
+.etiqueta-pro {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(51, 95, 255, 0.2);
+  color: #8BA8FF;
+  border: 1px solid rgba(51, 95, 255, 0.45);
+}
+
+.bloqueado-pro {
+  opacity: 0.55;
+}
+
+.grid-tres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.lista-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--oscuro);
+  border: 1px solid var(--borde);
+}
+
+.caja-info-ks,
+.caja-negra,
+.caja-crear-llaves,
+.caja-grafica {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: var(--oscuro);
+}
+
+.caja-info-ks {
+  border-color: rgba(51, 95, 255, 0.35);
+  background: rgba(51, 95, 255, 0.06);
+}
+
+.dato-ks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fila-copia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fila-copia code {
+  flex: 1;
+  min-width: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #C7CDD6;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 8px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fila-negra,
+.fila-buscar-ks {
+  display: flex;
+  gap: 8px;
+}
+
+.fila-negra select {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.fila-buscar-ks .btn-gris {
+  white-space: nowrap;
+}
+
+.lista-negra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-negra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 10px;
+  border-radius: 999px;
+  background: rgba(247, 75, 82, 0.1);
+  border: 1px solid rgba(247, 75, 82, 0.35);
+  font-size: 12px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.chip-negra strong {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: #FF9A9E;
+}
+
+.btn-x {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--texto);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.btn-x:hover {
+  background: rgba(247, 75, 82, 0.4);
+}
+
+.filtros-ks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--oscuro);
+  color: var(--texto-sec);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.chip-filtro em {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.chip-filtro.activa {
+  color: var(--texto);
+  border-color: var(--azul);
+  background: rgba(51, 95, 255, 0.14);
+}
+
+.lista-llaves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-llave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--oscuro);
+  border: 1px solid var(--borde);
+  flex-wrap: wrap;
+}
+
+.llave-izq {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.codigo-llave {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #FFFFFF;
+}
+
+.mini-dato {
+  font-size: 11.5px;
+  color: var(--texto-sec);
+}
+
+.tiles-ks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tile-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--oscuro);
+  border: 1px solid var(--borde);
+}
+
+.tile-tit {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-sec);
+}
+
+.tile-num {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.tile-nota {
+  font-size: 11px;
+  color: #8A8C90;
+}
+
+.grafica-ks {
+  display: flex;
+  gap: 8px;
+  height: 200px;
+  padding-top: 6px;
+}
+
+.graf-ejes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 22px;
+  font-size: 10.5px;
+  color: #8A8C90;
+  font-variant-numeric: tabular-nums;
+  margin-top: -6px;
+}
+
+.graf-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.graf-grid {
+  position: absolute;
+  inset: 0 0 22px 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+}
+
+.graf-grid i {
+  display: block;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.graf-grid i:first-child {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.graf-barras {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+}
+
+.graf-col {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 22px;
+  outline: none;
+}
+
+.graf-barra {
+  width: 62%;
+  max-width: 26px;
+  margin: 0 auto;
+  min-height: 0;
+  background: var(--azul);
+  border-radius: 4px 4px 0 0;
+  transition: background 0.15s ease;
+}
+
+.graf-col:hover .graf-barra,
+.graf-col:focus-visible .graf-barra {
+  background: #6C8CFF;
+}
+
+.graf-x {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #8A8C90;
+  white-space: nowrap;
+}
+
+.graf-col:nth-child(odd) .graf-x {
+  visibility: hidden;
+}
+
+.graf-tip {
+  position: absolute;
+  bottom: calc(100% - 10px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #2B2D30;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--texto);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 5;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.graf-col:hover .graf-tip,
+.graf-col:focus-visible .graf-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.graf-col:first-child .graf-tip {
+  left: 0;
+  transform: translate(0, 4px);
+}
+
+.graf-col:first-child:hover .graf-tip {
+  transform: translate(0, 0);
+}
+
+.graf-col:last-child .graf-tip {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+
+.graf-col:last-child:hover .graf-tip {
+  transform: translate(0, 0);
+}
+
+.tabla-ks table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-ks th,
+.tabla-ks td {
+  padding: 7px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--borde);
+}
+
+.tabla-ks th:first-child,
+.tabla-ks td:first-child {
+  text-align: left;
+}
+
+.tabla-ks th {
+  color: var(--texto-sec);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .grid-tres,
+  .tiles-ks {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fila-buscar-ks {
+    flex-direction: column;
+  }
+
+  .subtab span {
+    display: none;
+  }
+
+  .subtab.activa span {
+    display: inline;
+  }
+}

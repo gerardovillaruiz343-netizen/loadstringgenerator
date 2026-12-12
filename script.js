@@ -24,6 +24,7 @@ import {
   diasRestantes,
   enviarCorreoVerificacion
 } from "./perfiles.js?v=4";
+import { textosKs, crearKeySystem } from "./keysystem.js?v=2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -73,8 +74,8 @@ const textos = {
     copiar: "Copiar",
     copiado: "¡Copiado!",
     guardadoLocal: "Guardado",
-    titKey: "Generador de Key System",
-    subKey: "Crea una plantilla Luau con ventana de llave para monetizar tus propios scripts.",
+    titKey: "Key System",
+    subKey: "Crea proyectos, reparte llaves validadas en el servidor y monetiza tus scripts.",
     lblKeyEstilo: "Librería oficial para el Key System (no modifica tu script)",
     optKeyFluent: "Fluent (Oficial - dawid-scripts)",
     optKeyWindui: "WindUI (Oficial - Footagesus)",
@@ -220,8 +221,8 @@ const textos = {
     copiar: "Copy",
     copiado: "Copied!",
     guardadoLocal: "Saved",
-    titKey: "Key System Generator",
-    subKey: "Create a Luau template with a key window to monetize your own scripts.",
+    titKey: "Key System",
+    subKey: "Create projects, hand out server-validated keys and monetize your scripts.",
     lblKeyEstilo: "Official UI library for Key System (does not modify your script)",
     optKeyFluent: "Fluent (Official - dawid-scripts)",
     optKeyWindui: "WindUI (Official - Footagesus)",
@@ -352,7 +353,7 @@ const textos = {
 };
 
 ["es", "en"].forEach((l) => {
-  textos[l] = Object.assign({}, textosPerfil[l], textos[l]);
+  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textos[l]);
 });
 
 function agarrar(id) {
@@ -400,6 +401,7 @@ function aplicarIdioma() {
   pintarEstadoPro();
   pintarListaScripts();
   pintarPerfil();
+  keySystem.alCambiarIdioma();
 }
 
 function avisar(idElemento, mensaje, ok = false) {
@@ -1504,7 +1506,7 @@ async function llamarApi(ruta, opciones = {}) {
 }
 
 function esAdmin() {
-  return Boolean(miCuenta && miCuenta.email && miCuenta.email.toLowerCase() === correoAdmin && miCuenta.emailVerified);
+  return Boolean(miCuenta && miAdmin);
 }
 
 function estoyVerificado() {
@@ -1759,6 +1761,17 @@ async function accionAdmin(cuerpo) {
   }
 }
 
+async function entrarConGoogle() {
+  await signInWithPopup(auth, googleProvider);
+}
+
+const keySystem = crearKeySystem({
+  api: miApi,
+  t: (k) => t(k),
+  obtenerCuenta: () => miCuenta,
+  iniciarSesion: () => entrarConGoogle().catch(() => {})
+});
+
 function iniciarEventosPerfil() {
   armarGridRedes();
   agarrar("tabPerfil")?.addEventListener("click", () => {
@@ -1832,7 +1845,10 @@ function iniciarEventos() {
   agarrar("tabGenerar")?.addEventListener("click", () => cambiarTab("generar"));
   agarrar("tabGuardar")?.addEventListener("click", () => cambiarTab("guardar"));
   agarrar("tabOfuscar")?.addEventListener("click", () => cambiarTab("ofuscar"));
-  agarrar("tabKey")?.addEventListener("click", () => cambiarTab("key"));
+  agarrar("tabKey")?.addEventListener("click", () => {
+    cambiarTab("key");
+    keySystem.alAbrir();
+  });
   agarrar("tabPro")?.addEventListener("click", () => cambiarTab("pro"));
 
   let ultimoLoadstring = "";
@@ -2003,7 +2019,7 @@ function iniciarEventos() {
   agarrar("btnGoogle")?.addEventListener("click", async () => {
     avisar("errorLogin", "");
     try {
-      await signInWithPopup(auth, googleProvider);
+      await entrarConGoogle();
     } catch (err) {
       avisar("errorLogin", err.message, false);
     }
@@ -2030,6 +2046,7 @@ prepararMusica();
 prepararPantallaCarga();
 iniciarEventos();
 iniciarEventosPerfil();
+keySystem.iniciar();
 aplicarIdioma();
 cambiarTab("generar");
 
@@ -2047,6 +2064,7 @@ onAuthStateChanged(auth, async (user) => {
     cambiarTab(tabActual);
     await jalarDeLaNube();
     await jalarPerfil();
+    keySystem.alCambiarCuenta();
     await canjearProSiVuelve();
     if (new URLSearchParams(window.location.search).get("admin") === "1" && esAdmin()) {
       cambiarTab("perfil");
@@ -2066,5 +2084,6 @@ onAuthStateChanged(auth, async (user) => {
     pintarEstadoPro();
     pintarListaScripts();
     cambiarTab(tabActual);
+    keySystem.alCambiarCuenta();
   }
 });
