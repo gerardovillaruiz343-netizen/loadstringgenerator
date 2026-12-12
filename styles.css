@@ -2364,3 +2364,26 @@ a.chip-red:hover {
     min-height: 0;
   }
 }
+
+.caja-loadstring {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 230, 118, 0.4);
+  background: rgba(0, 230, 118, 0.07);
+}
+
+.loadstring-grande {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #FFFFFF;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 12px;
+  word-break: break-all;
+  user-select: all;
+}

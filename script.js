@@ -24,7 +24,7 @@ import {
   diasRestantes,
   enviarCorreoVerificacion
 } from "./perfiles.js?v=4";
-import { textosKs, crearKeySystem } from "./keysystem.js?v=3";
+import { textosKs, crearKeySystem } from "./keysystem.js?v=4";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -411,6 +411,7 @@
                 <div class="lista-checks">
                   <label class="caja-check"><input type="checkbox" id="ksRecordar" checked><span data-i18n="ksRecordar">Recordar la llave (no la pide cada vez)</span></label>
                   <label class="caja-check"><input type="checkbox" id="ksOfuscarAuto" checked><span data-i18n="ksOfuscarAuto">Ofuscar automáticamente</span></label>
+                  <label class="caja-check"><input type="checkbox" id="ksNubeAuto"><span data-i18n="ksNubeAuto">Guardar en la nube al generar (te da el loadstring listo)</span></label>
                 </div>
 
                 <button id="ksBtnGenerar" class="btn-azul" type="button"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span data-i18n="ksGenerar">Generar Key System</span></button>
@@ -443,15 +444,16 @@
                 <span class="titulo-lista" data-i18n="ksResultado">Tu Key System</span>
                 <span id="ksTamano" class="contador"></span>
               </div>
+              <div id="ksNubeCaja" class="caja-loadstring" hidden>
+                <span class="etiqueta" data-i18n="ksLoadstringListo">Loadstring listo para compartir</span>
+                <code id="ksNubeLoadstring" class="loadstring-grande"></code>
+                <button class="btn-azul" type="button" data-copiar="ksNubeLoadstring"><span data-i18n="ksCopiarLoadstring">Copiar loadstring</span></button>
+              </div>
               <code id="ksSalida" class="codigo-salida"></code>
               <div class="fila-botones">
                 <button id="ksBtnCopiarCodigo" class="btn-azul btn-mini" type="button" data-i18n="ksCopiar">Copiar</button>
                 <button id="ksBtnBajarCodigo" class="btn-gris btn-mini" type="button">.lua</button>
                 <button id="ksBtnNube" class="btn-gris btn-mini" type="button" data-i18n="ksGuardarNube">Guardar en la nube</button>
-              </div>
-              <div id="ksNubeCaja" class="dato-ks" hidden>
-                <span class="etiqueta" data-i18n="ksLoadstringListo">Loadstring listo para compartir</span>
-                <div class="fila-copia"><code id="ksNubeLoadstring"></code><button class="btn-gris btn-mini" type="button" data-copiar="ksNubeLoadstring" data-i18n="ksCopiar">Copiar</button></div>
               </div>
             </div>
           </div>
@@ -954,6 +956,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=16"></script>
+  <script type="module" src="script.js?v=17"></script>
 </body>
 </html>

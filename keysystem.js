@@ -137,6 +137,8 @@ export const textosKs = {
     ksScriptNinguno: "Aún no hay script guardado",
     ksRecordar: "Recordar la llave (no la pide cada vez)",
     ksOfuscarAuto: "Ofuscar automáticamente",
+    ksNubeAuto: "Guardar en la nube al generar (te da el loadstring listo)",
+    ksCopiarLoadstring: "Copiar loadstring",
     ksGenerar: "Generar Key System",
     ksGenerado: "¡Key System generado!",
     ksFaltaScript: "Escribe tu script primero.",
@@ -270,6 +272,8 @@ export const textosKs = {
     ksScriptNinguno: "No script saved yet",
     ksRecordar: "Remember the key (don't ask every time)",
     ksOfuscarAuto: "Obfuscate automatically",
+    ksNubeAuto: "Save to cloud when generating (gives you the ready loadstring)",
+    ksCopiarLoadstring: "Copy loadstring",
     ksGenerar: "Generate Key System",
     ksGenerado: "Key System generated!",
     ksFaltaScript: "Write your script first.",
@@ -796,6 +800,7 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion, ofuscar }
     $("ksNubeCaja").hidden = true;
     aviso("ksAvisoCodigo", t("ksGenerado") + (firmas ? "" : " " + t("ksSinFirmaNota")), true);
     llamar("/api/ks/" + actual.id + "/ui", { method: "PUT", body: ui }).then((d) => (actual.ui = d.ui)).catch(() => {});
+    if ($("ksNubeAuto").checked) await guardarNube($("ksBtnNube"));
   }
 
   async function guardarNube(boton) {
@@ -807,6 +812,7 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion, ofuscar }
       let d = await llamar("/api/save", { method: "POST", body: { title: (actual.nombre + " Key System").slice(0, 60), code: ultimoCodigo } });
       $("ksNubeLoadstring").textContent = d.loadstring;
       $("ksNubeCaja").hidden = false;
+      $("ksNubeCaja").scrollIntoView({ behavior: "smooth", block: "center" });
       aviso("ksAvisoCodigo", t("ksNubeOk"), true);
     } catch (err) {
       aviso("ksAvisoCodigo", err.message, false);
