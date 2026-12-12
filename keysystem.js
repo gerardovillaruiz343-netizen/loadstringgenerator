@@ -1,4 +1,20 @@
 import { escapar } from "./perfiles.js?v=4";
+import { construirKeySystem, librerias } from "./plantillas-ks.js?v=2";
+
+const temasPreview = {
+  fluent: { fondo: "#202020", acento: "#60CDFF", texto: "#FFFFFF", nota: "Fluent" },
+  windui: { fondo: "#18181B", acento: "#3B82F6", texto: "#FAFAFA", nota: "WindUI" },
+  linoria: { fondo: "#1C1C1C", acento: "#0055FF", texto: "#FFFFFF", nota: "LinoriaLib" },
+  rayfield: { fondo: "#191919", acento: "#3A3A3A", texto: "#F0F0F0", nota: "Rayfield" },
+  obsidian: { fondo: "#141414", acento: "#7D55FF", texto: "#FFFFFF", nota: "Obsidian" },
+  orion: { fondo: "#191919", acento: "#FFFFFF", texto: "#F0F0F0", nota: "Orion" },
+  kavo: { fondo: "#1C1C1C", acento: "#2C6CFF", texto: "#FFFFFF", nota: "Kavo DarkTheme" }
+};
+
+const textosUiPreview = {
+  es: { sub: "Sistema de llaves", ph: "Pega tu llave aquí...", ver: "Verificar llave", con: "Conseguir llave" },
+  en: { sub: "Key System", ph: "Paste your key here...", ver: "Verify key", con: "Get key" }
+};
 
 export const textosKs = {
   es: {
@@ -99,7 +115,40 @@ export const textosKs = {
     ksLimiteGratis: "Plan Gratis: 1 proyecto y 50 llaves por proyecto. Pro: ilimitado + HWID, firmas y lista negra.",
     ksCodigoNota: "Pronto: la plantilla se conectará a tu proyecto en la nube. Por ahora genera la plantilla clásica.",
     ksCargando: "Cargando...",
-    ksConfirmarBorrarLlave: "¿Borrar esta llave?"
+    ksConfirmarBorrarLlave: "¿Borrar esta llave?",
+    ksCodSinProyecto: "Primero crea un proyecto en Configurar.",
+    ksLibreria: "Librería de la ventana",
+    ksIdiomaUi: "Idioma de la ventana",
+    ksColores: "Colores y logo",
+    ksAcento: "Acento",
+    ksFondo: "Fondo",
+    ksTextoColor: "Texto",
+    ksLogo: "Logo (ID de imagen de Roblox, opcional)",
+    ksNotaLibreria: "Los colores y el logo solo se aplican a LoadstringGenerator UI. Las otras librerías usan su propio tema.",
+    ksModo: "Qué se ejecuta con la llave correcta",
+    ksModoServidor: "Script protegido",
+    ksModoServidorSub: "Se guarda en el servidor y solo se entrega con llave válida",
+    ksModoLocal: "Dentro de la plantilla",
+    ksModoLocalSub: "El código va en el script (menos seguro)",
+    ksScriptCodigo: "Tu script (código o loadstring)",
+    ksGuardarScript: "Guardar script protegido",
+    ksScriptGuardado: "Script protegido guardado ✓",
+    ksScriptPendiente: "Cambios sin guardar",
+    ksScriptNinguno: "Aún no hay script guardado",
+    ksRecordar: "Recordar la llave (no la pide cada vez)",
+    ksOfuscarAuto: "Ofuscar automáticamente",
+    ksGenerar: "Generar Key System",
+    ksGenerado: "¡Key System generado!",
+    ksFaltaScript: "Escribe tu script primero.",
+    ksFaltaGuardar: "Guarda el script protegido antes de generar.",
+    ksVistaPrevia: "Vista previa",
+    ksPreviewAprox: "(aproximada)",
+    ksResultado: "Tu Key System",
+    ksGuardarNube: "Guardar en la nube",
+    ksLoadstringListo: "Loadstring listo para compartir",
+    ksGuardandoNube: "Guardando...",
+    ksNubeOk: "¡Guardado en la nube!",
+    ksSinFirmaNota: "Las firmas están desactivadas: actívalas en Configurar (Pro) para más seguridad."
   },
   en: {
     ksSubConfig: "Setup",
@@ -199,11 +248,44 @@ export const textosKs = {
     ksLimiteGratis: "Free Plan: 1 project and 50 keys per project. Pro: unlimited + HWID, signatures and blacklist.",
     ksCodigoNota: "Coming soon: the template will connect to your cloud project. For now it generates the classic template.",
     ksCargando: "Loading...",
-    ksConfirmarBorrarLlave: "Delete this key?"
+    ksConfirmarBorrarLlave: "Delete this key?",
+    ksCodSinProyecto: "Create a project in Setup first.",
+    ksLibreria: "Window library",
+    ksIdiomaUi: "Window language",
+    ksColores: "Colors and logo",
+    ksAcento: "Accent",
+    ksFondo: "Background",
+    ksTextoColor: "Text",
+    ksLogo: "Logo (Roblox image ID, optional)",
+    ksNotaLibreria: "Colors and logo only apply to LoadstringGenerator UI. Other libraries use their own theme.",
+    ksModo: "What runs with a valid key",
+    ksModoServidor: "Protected script",
+    ksModoServidorSub: "Stored on the server and only sent with a valid key",
+    ksModoLocal: "Inside the template",
+    ksModoLocalSub: "The code goes in the script (less secure)",
+    ksScriptCodigo: "Your script (code or loadstring)",
+    ksGuardarScript: "Save protected script",
+    ksScriptGuardado: "Protected script saved ✓",
+    ksScriptPendiente: "Unsaved changes",
+    ksScriptNinguno: "No script saved yet",
+    ksRecordar: "Remember the key (don't ask every time)",
+    ksOfuscarAuto: "Obfuscate automatically",
+    ksGenerar: "Generate Key System",
+    ksGenerado: "Key System generated!",
+    ksFaltaScript: "Write your script first.",
+    ksFaltaGuardar: "Save the protected script before generating.",
+    ksVistaPrevia: "Preview",
+    ksPreviewAprox: "(approximate)",
+    ksResultado: "Your Key System",
+    ksGuardarNube: "Save to cloud",
+    ksLoadstringListo: "Loadstring ready to share",
+    ksGuardandoNube: "Saving...",
+    ksNubeOk: "Saved to the cloud!",
+    ksSinFirmaNota: "Signatures are off: turn them on in Setup (Pro) for extra security."
   }
 };
 
-export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
+export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion, ofuscar }) {
   let proyectos = [];
   let actual = null;
   let esPro = false;
@@ -212,6 +294,9 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
   let sub = "config";
   let filtro = "todas";
   let cargado = false;
+  let scriptServidor = "";
+  let scriptCargadoDe = "";
+  let ultimoCodigo = "";
 
   const $ = (id) => document.getElementById(id);
 
@@ -261,8 +346,13 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
     $("ksLlaves").hidden = sinCuenta || nombre !== "llaves";
     $("ksStats").hidden = sinCuenta || nombre !== "stats";
     $("ksCodigo").hidden = nombre !== "codigo";
-    $("ksSelectorFila").hidden = sinCuenta || nombre === "codigo";
-    if (sinCuenta) return;
+    $("ksSelectorFila").hidden = sinCuenta;
+    if (nombre === "codigo") {
+      $("ksLogin").hidden = Boolean(obtenerCuenta());
+      $("ksCodigo").hidden = !obtenerCuenta();
+    }
+    if (sinCuenta || (nombre === "codigo" && !obtenerCuenta())) return;
+    if (nombre === "codigo") prepararCodigo();
     if (nombre === "llaves" && actual) cargarLlaves();
     if (nombre === "stats" && actual) cargarStats();
   }
@@ -352,6 +442,7 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
       $("ksVacio").hidden = proyectos.length > 0;
       pintarSelector();
       llenarForm();
+      if (sub === "codigo") prepararCodigo();
     } catch (err) {
       aviso("ksAvisoConfig", err.message, false);
     }
@@ -573,7 +664,176 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
     $("ksTablaStats").innerHTML = `<table><thead><tr><th>${escapar(t("ksFecha"))}</th><th>${escapar(t("ksJugadores"))}</th><th>${escapar(t("ksValidas"))}</th><th>${escapar(t("ksFallidas"))}</th><th>${escapar(t("ksStatLinks"))}</th></tr></thead><tbody>${dias.slice().reverse().map((d) => `<tr><td>${escapar(d.fecha)}</td><td>${num(d.jugadores)}</td><td>${num(d.validas)}</td><td>${num(d.fallidas)}</td><td>${num(d.llavesLink)}</td></tr>`).join("")}</tbody></table>`;
   }
 
+  function leerUi() {
+    return {
+      libreria: $("ksLibreria").value,
+      idioma: $("ksIdiomaUi").value,
+      acento: $("ksColorAcento").value.toUpperCase(),
+      fondo: $("ksColorFondo").value.toUpperCase(),
+      texto: $("ksColorTexto").value.toUpperCase(),
+      logo: $("ksLogo").value.replace(/[^0-9]/g, ""),
+      recordar: $("ksRecordar").checked,
+      ofuscar: $("ksOfuscarAuto").checked,
+      modo: $("ksModoLocal").checked ? "local" : "servidor"
+    };
+  }
+
+  function llenarUi(ui) {
+    let u = ui || {};
+    $("ksLibreria").value = u.libreria || "propia";
+    $("ksIdiomaUi").value = u.idioma || (document.documentElement.lang === "en" ? "en" : "es");
+    $("ksColorAcento").value = u.acento || "#335FFF";
+    $("ksColorFondo").value = u.fondo || "#191B1D";
+    $("ksColorTexto").value = u.texto || "#FFFFFF";
+    $("ksLogo").value = u.logo || "";
+    $("ksRecordar").checked = u.recordar !== false;
+    $("ksOfuscarAuto").checked = u.ofuscar !== false;
+    $(u.modo === "local" ? "ksModoLocal" : "ksModoServidor").checked = true;
+  }
+
+  function estadoScript() {
+    let el = $("ksEstadoScript");
+    if (!el) return;
+    let actualTxt = $("ksScriptCodigo").value.trim();
+    if (actualTxt && actualTxt !== scriptServidor) el.textContent = t("ksScriptPendiente");
+    else if (scriptServidor) el.textContent = t("ksScriptGuardado");
+    else el.textContent = t("ksScriptNinguno");
+  }
+
+  function pintarPreview() {
+    let ui = leerUi();
+    let prev = $("ksPreview");
+    let propia = ui.libreria === "propia";
+    let tema = propia ? { fondo: ui.fondo, acento: ui.acento, texto: ui.texto } : temasPreview[ui.libreria];
+    let tx = textosUiPreview[ui.idioma] || textosUiPreview.es;
+    prev.dataset.lib = ui.libreria;
+    prev.style.setProperty("--pv-fondo", tema.fondo);
+    prev.style.setProperty("--pv-acento", tema.acento);
+    prev.style.setProperty("--pv-texto", tema.texto);
+    $("pvLibNombre").textContent = (librerias[ui.libreria] || librerias.propia).nombre;
+    $("pvTitulo").textContent = actual ? actual.nombre : "MiHub";
+    $("pvSub").textContent = tx.sub;
+    $("pvCaja").textContent = tx.ph;
+    $("pvVerificar").textContent = tx.ver;
+    $("pvConseguir").textContent = tx.con;
+    $("pvLogo").hidden = propia && !ui.logo ? true : false;
+    $("pvLogo").classList.toggle("con-id", Boolean(propia && ui.logo));
+    $("pvExtras").innerHTML = actual ? `${actual.discord ? '<span class="pv-btn pv-discord">Discord</span>' : ""}${actual.web ? '<span class="pv-btn">Web</span>' : ""}` : "";
+    $("pvExtras").hidden = !(actual && (actual.discord || actual.web));
+    $("ksPersonalizar").hidden = !propia;
+    $("ksNotaLibreria").hidden = propia;
+    $("ksPreviewNota").textContent = propia ? "" : t("ksPreviewAprox");
+    $("ksFilaScriptServidor").hidden = ui.modo !== "servidor";
+    estadoScript();
+  }
+
+  async function prepararCodigo() {
+    $("ksCodigoSinProyecto").hidden = Boolean(actual);
+    $("ksCodigoCuerpo").hidden = !actual;
+    if (!actual) {
+      $("ksSalidaCaja").hidden = true;
+      return;
+    }
+    if (scriptCargadoDe !== actual.id) {
+      scriptCargadoDe = actual.id;
+      llenarUi(actual.ui);
+      scriptServidor = "";
+      $("ksScriptCodigo").value = "";
+      $("ksSalidaCaja").hidden = true;
+      if (actual.tieneScript) {
+        try {
+          let d = await llamar("/api/ks/" + actual.id + "/script");
+          scriptServidor = d.code || "";
+          $("ksScriptCodigo").value = scriptServidor;
+        } catch (err) {
+          aviso("ksAvisoCodigo", err.message, false);
+        }
+      }
+    }
+    pintarPreview();
+  }
+
+  async function guardarScript() {
+    let btn = $("ksBtnGuardarScript");
+    btn.disabled = true;
+    try {
+      let code = $("ksScriptCodigo").value.trim();
+      let d = await llamar("/api/ks/" + actual.id + "/script", { method: "PUT", body: { code } });
+      scriptServidor = code;
+      actual.tieneScript = d.tieneScript;
+      estadoScript();
+      aviso("ksAvisoCodigo", "", true);
+    } catch (err) {
+      aviso("ksAvisoCodigo", err.message, false);
+    }
+    btn.disabled = false;
+  }
+
+  async function generar() {
+    if (!actual) return;
+    let ui = leerUi();
+    let codigoUsuario = $("ksScriptCodigo").value.trim();
+    if (!codigoUsuario) return aviso("ksAvisoCodigo", t("ksFaltaScript"), false);
+    if (ui.modo === "servidor" && codigoUsuario !== scriptServidor) return aviso("ksAvisoCodigo", t("ksFaltaGuardar"), false);
+    let firmas = Boolean(actual.firmas && esPro);
+    let codigo = construirKeySystem({
+      ...ui,
+      proyecto: actual.id,
+      api,
+      secreto: actual.secreto,
+      firmas,
+      titulo: actual.nombre,
+      linkLlave: api + "/k/" + actual.id,
+      discord: actual.discord,
+      web: actual.web,
+      scriptLocal: ui.modo === "local" ? codigoUsuario : ""
+    });
+    if (ui.ofuscar && ofuscar) codigo = ofuscar(codigo);
+    ultimoCodigo = codigo;
+    $("ksSalida").textContent = codigo.length > 6000 ? codigo.slice(0, 6000) + "\n..." : codigo;
+    $("ksTamano").textContent = (codigo.length / 1024).toFixed(1) + " KB";
+    $("ksSalidaCaja").hidden = false;
+    $("ksNubeCaja").hidden = true;
+    aviso("ksAvisoCodigo", t("ksGenerado") + (firmas ? "" : " " + t("ksSinFirmaNota")), true);
+    llamar("/api/ks/" + actual.id + "/ui", { method: "PUT", body: ui }).then((d) => (actual.ui = d.ui)).catch(() => {});
+  }
+
+  async function guardarNube(boton) {
+    if (!ultimoCodigo || !actual) return;
+    boton.disabled = true;
+    let antes = boton.textContent;
+    boton.textContent = t("ksGuardandoNube");
+    try {
+      let d = await llamar("/api/save", { method: "POST", body: { title: (actual.nombre + " Key System").slice(0, 60), code: ultimoCodigo } });
+      $("ksNubeLoadstring").textContent = d.loadstring;
+      $("ksNubeCaja").hidden = false;
+      aviso("ksAvisoCodigo", t("ksNubeOk"), true);
+    } catch (err) {
+      aviso("ksAvisoCodigo", err.message, false);
+    }
+    boton.textContent = antes;
+    boton.disabled = false;
+  }
+
   function iniciar() {
+    $("ksCodigo")?.addEventListener("input", (e) => {
+      if (e.target.id === "ksScriptCodigo") estadoScript();
+      else pintarPreview();
+    });
+    $("ksCodigo")?.addEventListener("change", pintarPreview);
+    $("ksBtnGuardarScript")?.addEventListener("click", guardarScript);
+    $("ksBtnGenerar")?.addEventListener("click", generar);
+    $("ksBtnCopiarCodigo")?.addEventListener("click", (e) => copiar(ultimoCodigo, e.currentTarget));
+    $("ksBtnBajarCodigo")?.addEventListener("click", () => {
+      if (!ultimoCodigo) return;
+      let url = URL.createObjectURL(new Blob([ultimoCodigo], { type: "text/plain" }));
+      let a = document.createElement("a");
+      a.href = url;
+      a.download = (actual ? actual.nombre.replace(/[^A-Za-z0-9_-]+/g, "_") : "KeySystem") + ".lua";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    $("ksBtnNube")?.addEventListener("click", (e) => guardarNube(e.currentTarget));
     $("subtabsKey")?.addEventListener("click", (e) => {
       let b = e.target.closest("[data-sub]");
       if (b) cambiarSub(b.getAttribute("data-sub"));
@@ -584,6 +844,7 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
       llenarForm();
       aviso("ksAvisoConfig", "", true);
       if (sub === "llaves" || sub === "stats") cambiarSub(actual ? sub : "config");
+      if (sub === "codigo") prepararCodigo();
     });
     $("ksServicio")?.addEventListener("change", actualizarServicio);
     $("ksBtnGuardar")?.addEventListener("click", guardar);
@@ -650,6 +911,7 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion }) {
       }
       if (sub === "llaves" && llaves.length) pintarLlaves();
       if (sub === "stats" && stats) pintarStats();
+      if (sub === "codigo" && actual) pintarPreview();
     }
   };
 }

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -345,64 +345,115 @@
           </div>
 
           <div id="ksCodigo" class="seccion" hidden>
-            <p class="nota-mini" data-i18n="ksCodigoNota">Pronto: la plantilla se conectará a tu proyecto en la nube.</p>
-          <label class="etiqueta" for="selectKeyEstilo" data-i18n="lblKeyEstilo">Librería oficial para el Key System (no modifica tu script)</label>
-          <select id="selectKeyEstilo" class="campo">
-            <option value="fluent" data-i18n="optKeyFluent">Fluent (Oficial - dawid-scripts)</option>
-            <option value="windui" data-i18n="optKeyWindui">WindUI (Oficial - Footagesus)</option>
-            <option value="linoria" data-i18n="optKeyLinoria">LinoriaLib (Oficial - violin-suzutsuki)</option>
-            <option value="rayfield" data-i18n="optKeyRayfield">Rayfield (Oficial - Sirius)</option>
-          </select>
+            <p id="ksCodigoSinProyecto" class="vacio" data-i18n="ksCodSinProyecto" hidden>Primero crea un proyecto en Configurar.</p>
+            <div id="ksCodigoCuerpo" class="grid-codigo">
+              <div class="col-form">
+                <div class="grid-dos">
+                  <div class="grupo-campo">
+                    <label class="etiqueta" for="ksLibreria" data-i18n="ksLibreria">Librería de la ventana</label>
+                    <select id="ksLibreria" class="campo">
+                      <option value="propia">LoadstringGenerator UI</option>
+                      <option value="fluent">Fluent</option>
+                      <option value="windui">WindUI</option>
+                      <option value="linoria">LinoriaLib</option>
+                      <option value="rayfield">Rayfield</option>
+                      <option value="obsidian">Obsidian</option>
+                      <option value="orion">Orion</option>
+                      <option value="kavo">Kavo</option>
+                    </select>
+                  </div>
+                  <div class="grupo-campo">
+                    <label class="etiqueta" for="ksIdiomaUi" data-i18n="ksIdiomaUi">Idioma de la ventana</label>
+                    <select id="ksIdiomaUi" class="campo">
+                      <option value="es">Español</option>
+                      <option value="en">English</option>
+                    </select>
+                  </div>
+                </div>
 
-          <label class="etiqueta" for="cajaKeyTitulo" data-i18n="lblKeyTitulo">Nombre de tu Hub / Script</label>
-          <input type="text" id="cajaKeyTitulo" class="campo" data-i18n-placeholder="phKeyTitulo" placeholder="Ej: MiHub VIP" autocomplete="off">
+                <div id="ksPersonalizar" class="caja-personalizar">
+                  <span class="etiqueta" data-i18n="ksColores">Colores y logo</span>
+                  <div class="fila-colores">
+                    <label class="color-campo"><input type="color" id="ksColorAcento" value="#335FFF"><span data-i18n="ksAcento">Acento</span></label>
+                    <label class="color-campo"><input type="color" id="ksColorFondo" value="#191B1D"><span data-i18n="ksFondo">Fondo</span></label>
+                    <label class="color-campo"><input type="color" id="ksColorTexto" value="#FFFFFF"><span data-i18n="ksTextoColor">Texto</span></label>
+                  </div>
+                  <div class="grupo-campo">
+                    <label class="etiqueta" for="ksLogo" data-i18n="ksLogo">Logo (ID de imagen de Roblox, opcional)</label>
+                    <input id="ksLogo" class="campo" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="1234567890">
+                  </div>
+                </div>
+                <p id="ksNotaLibreria" class="nota-mini" data-i18n="ksNotaLibreria" hidden>Los colores y el logo solo se aplican a LoadstringGenerator UI. Las otras librerías usan su propio tema.</p>
 
-          <label class="etiqueta" for="cajaKeyLink" data-i18n="lblKeyLink">Enlace para conseguir la Key (LootLabs, Discord, etc.)</label>
-          <input type="url" id="cajaKeyLink" class="campo" placeholder="https://lootdest.org/..." autocomplete="off">
+                <div class="grupo-campo">
+                  <span class="etiqueta" data-i18n="ksModo">Qué se ejecuta con la llave correcta</span>
+                  <div class="selector-vis">
+                    <label class="opcion-vis">
+                      <input type="radio" name="ksModo" id="ksModoServidor" value="servidor" checked>
+                      <span class="tarjeta-vis"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg><span><strong data-i18n="ksModoServidor">Script protegido</strong><small data-i18n="ksModoServidorSub">Se guarda en el servidor y solo se entrega con llave válida</small></span></span>
+                    </label>
+                    <label class="opcion-vis">
+                      <input type="radio" name="ksModo" id="ksModoLocal" value="local">
+                      <span class="tarjeta-vis"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span><strong data-i18n="ksModoLocal">Dentro de la plantilla</strong><small data-i18n="ksModoLocalSub">El código va en el script (menos seguro)</small></span></span>
+                    </label>
+                  </div>
+                </div>
 
-          <label class="etiqueta" for="cajaKeyValor" data-i18n="lblKeyValor">Llave válida</label>
-          <input type="text" id="cajaKeyValor" class="campo" data-i18n-placeholder="phKeyValor" placeholder="Ej: VIP-2026-KEY" autocomplete="off">
+                <div class="grupo-campo">
+                  <label class="etiqueta" for="ksScriptCodigo" data-i18n="ksScriptCodigo">Tu script (código o loadstring)</label>
+                  <textarea id="ksScriptCodigo" class="campo area-codigo" spellcheck="false" placeholder='loadstring(game:HttpGet("https://..."))()'></textarea>
+                  <div id="ksFilaScriptServidor" class="fila-botones">
+                    <button id="ksBtnGuardarScript" class="btn-gris" type="button"><span data-i18n="ksGuardarScript">Guardar script protegido</span></button>
+                    <span id="ksEstadoScript" class="nota-mini"></span>
+                  </div>
+                </div>
 
-          <label class="etiqueta" for="cajaKeyScript" data-i18n="lblKeyScript">Código o Loadstring a ejecutar si la llave es correcta</label>
-          <textarea id="cajaKeyScript" class="campo area-codigo" placeholder='loadstring(game:HttpGet("https://..."))()'></textarea>
+                <div class="lista-checks">
+                  <label class="caja-check"><input type="checkbox" id="ksRecordar" checked><span data-i18n="ksRecordar">Recordar la llave (no la pide cada vez)</span></label>
+                  <label class="caja-check"><input type="checkbox" id="ksOfuscarAuto" checked><span data-i18n="ksOfuscarAuto">Ofuscar automáticamente</span></label>
+                </div>
 
-          <button id="btnGenerarKey" class="btn-azul" type="button">
-            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="7.5" cy="15.5" r="5.5"/>
-              <path d="m21 2-9.6 9.6"/>
-              <path d="m15.5 7.5 3 3L22 7l-3-3"/>
-            </svg>
-            <span data-i18n="btnGenerarKey">Generar plantilla Key System</span>
-          </button>
-          <p id="avisoKey" class="aviso" hidden></p>
+                <button id="ksBtnGenerar" class="btn-azul" type="button"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span data-i18n="ksGenerar">Generar Key System</span></button>
+                <p id="ksAvisoCodigo" class="aviso" hidden></p>
+              </div>
 
-          <div class="caja-resultado">
-            <code id="textoKeySalida" class="codigo-salida" data-i18n="keyVacio">Aquí aparecerá tu script con Key System...</code>
-            <div class="fila-botones">
-              <button id="btnBajarKey" class="btn-gris" type="button" hidden>
-                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span>.lua</span>
-              </button>
-              <button id="btnOfuscarKey" class="btn-gris" type="button" hidden>
-                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                  <path d="m9 12 2 2 4-4"/>
-                </svg>
-                <span data-i18n="enviarOfuscar">Enviar a Ofuscar</span>
-              </button>
-              <button id="btnCopiarKey" class="btn-azul btn-mini" type="button" hidden>
-                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                </svg>
-                <span data-i18n="copiar">Copiar</span>
-              </button>
+              <div class="col-preview">
+                <span class="etiqueta"><span data-i18n="ksVistaPrevia">Vista previa</span> <span id="ksPreviewNota" class="nota-mini"></span></span>
+                <div class="escena-preview">
+                  <div id="ksPreview" class="ventana-preview" data-lib="propia">
+                    <div class="pv-barra"><span class="pv-puntos"><i></i><i></i><i></i></span><span id="pvLibNombre" class="pv-lib">LoadstringGenerator UI</span></div>
+                    <div class="pv-cuerpo">
+                      <div id="pvLogo" class="pv-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></div>
+                      <strong id="pvTitulo" class="pv-titulo">MiHub</strong>
+                      <span id="pvSub" class="pv-sub">Sistema de llaves</span>
+                      <div id="pvCaja" class="pv-caja">Pega tu llave aquí...</div>
+                      <div class="pv-fila">
+                        <span id="pvVerificar" class="pv-btn pv-principal">Verificar llave</span>
+                        <span id="pvConseguir" class="pv-btn">Conseguir llave</span>
+                      </div>
+                      <div id="pvExtras" class="pv-fila"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+
+            <div id="ksSalidaCaja" class="caja-resultado" hidden>
+              <div class="cabeza-lista">
+                <span class="titulo-lista" data-i18n="ksResultado">Tu Key System</span>
+                <span id="ksTamano" class="contador"></span>
+              </div>
+              <code id="ksSalida" class="codigo-salida"></code>
+              <div class="fila-botones">
+                <button id="ksBtnCopiarCodigo" class="btn-azul btn-mini" type="button" data-i18n="ksCopiar">Copiar</button>
+                <button id="ksBtnBajarCodigo" class="btn-gris btn-mini" type="button">.lua</button>
+                <button id="ksBtnNube" class="btn-gris btn-mini" type="button" data-i18n="ksGuardarNube">Guardar en la nube</button>
+              </div>
+              <div id="ksNubeCaja" class="dato-ks" hidden>
+                <span class="etiqueta" data-i18n="ksLoadstringListo">Loadstring listo para compartir</span>
+                <div class="fila-copia"><code id="ksNubeLoadstring"></code><button class="btn-gris btn-mini" type="button" data-copiar="ksNubeLoadstring" data-i18n="ksCopiar">Copiar</button></div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -903,6 +954,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=15"></script>
+  <script type="module" src="script.js?v=16"></script>
 </body>
 </html>

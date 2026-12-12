@@ -24,7 +24,7 @@ import {
   diasRestantes,
   enviarCorreoVerificacion
 } from "./perfiles.js?v=4";
-import { textosKs, crearKeySystem } from "./keysystem.js?v=2";
+import { textosKs, crearKeySystem } from "./keysystem.js?v=3";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -1769,7 +1769,8 @@ const keySystem = crearKeySystem({
   api: miApi,
   t: (k) => t(k),
   obtenerCuenta: () => miCuenta,
-  iniciarSesion: () => entrarConGoogle().catch(() => {})
+  iniciarSesion: () => entrarConGoogle().catch(() => {}),
+  ofuscar: (codigo) => ofuscarCodigo(minificarLua(codigo), "1")
 });
 
 function iniciarEventosPerfil() {
