@@ -1,4 +1,5 @@
 import { textosPerfil, escapar, htmlTarjetaPerfil, limpiarUsuario, validarUsuario } from "./perfiles.js?v=4";
+import { textosIa, crearBuscador } from "./ia.js?v=1";
 
 const miApi = "https://loadstring-api.gerardovillaruiz343.workers.dev";
 
@@ -12,7 +13,7 @@ try {
 document.documentElement.lang = idioma;
 
 function t(clave) {
-  return (textosPerfil[idioma] && textosPerfil[idioma][clave]) || textosPerfil.es[clave] || clave;
+  return (textosPerfil[idioma] && textosPerfil[idioma][clave]) || (textosIa[idioma] && textosIa[idioma][clave]) || textosPerfil.es[clave] || clave;
 }
 
 function agarrar(id) {
@@ -72,6 +73,15 @@ function pintarScripts(scripts) {
     if (s && s.loadstring) copiar(s.loadstring, btn);
   });
 }
+
+function iniciarBuscador() {
+  let entrada = agarrar("cajaBuscarPerfil");
+  if (!entrada) return;
+  entrada.placeholder = t("buscarPh");
+  crearBuscador({ api: miApi, t, entrada, resultados: agarrar("resultadosBuscar"), enlace: (u) => "perfil.html?u=" + encodeURIComponent(u) });
+}
+
+iniciarBuscador();
 
 async function cargar() {
   agarrar("estadoCargaPerfil").textContent = t("cargandoPerfil");

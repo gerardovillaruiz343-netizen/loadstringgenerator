@@ -25,6 +25,7 @@ import {
   enviarCorreoVerificacion
 } from "./perfiles.js?v=4";
 import { textosKs, crearKeySystem } from "./keysystem.js?v=4";
+import { textosIa, crearPanelIa, crearBuscador } from "./ia.js?v=1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -353,7 +354,7 @@ const textos = {
 };
 
 ["es", "en"].forEach((l) => {
-  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textos[l]);
+  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textosIa[l], textos[l]);
 });
 
 function agarrar(id) {
@@ -402,6 +403,7 @@ function aplicarIdioma() {
   pintarListaScripts();
   pintarPerfil();
   keySystem.alCambiarIdioma();
+  panelIa.alCambiarIdioma();
 }
 
 function avisar(idElemento, mensaje, ok = false) {
@@ -744,6 +746,7 @@ function cambiarTab(nombre) {
     ofuscar: agarrar("tabOfuscar"),
     key: agarrar("tabKey"),
     perfil: agarrar("tabPerfil"),
+    ia: agarrar("tabIa"),
     pro: agarrar("tabPro")
   };
 
@@ -751,10 +754,11 @@ function cambiarTab(nombre) {
     if (btn) btn.classList.toggle("activa", k === nombre);
   });
 
-  let requiereCuenta = nombre === "guardar" || nombre === "ofuscar" || nombre === "pro" || nombre === "perfil";
+  let requiereCuenta = nombre === "guardar" || nombre === "ofuscar" || nombre === "pro" || nombre === "perfil" || nombre === "ia";
 
   agarrar("panelGenerar").hidden = nombre !== "generar";
   agarrar("panelKey").hidden = nombre !== "key";
+  agarrar("bloqueBuscar").hidden = nombre !== "perfil";
 
   if (requiereCuenta && !miCuenta) {
     agarrar("bloqueLogin").hidden = false;
@@ -763,6 +767,7 @@ function cambiarTab(nombre) {
     agarrar("panelOfuscar").hidden = true;
     agarrar("panelPro").hidden = true;
     agarrar("panelPerfil").hidden = true;
+    agarrar("panelIa").hidden = true;
   } else {
     agarrar("bloqueLogin").hidden = true;
     agarrar("barraUsuario").hidden = !requiereCuenta || !miCuenta;
@@ -770,6 +775,7 @@ function cambiarTab(nombre) {
     agarrar("panelOfuscar").hidden = nombre !== "ofuscar";
     agarrar("panelPro").hidden = nombre !== "pro";
     agarrar("panelPerfil").hidden = nombre !== "perfil";
+    agarrar("panelIa").hidden = nombre !== "ia";
   }
 }
 
@@ -1773,6 +1779,20 @@ const keySystem = crearKeySystem({
   ofuscar: (codigo) => ofuscarCodigo(minificarLua(codigo), "1")
 });
 
+const panelIa = crearPanelIa({
+  api: miApi,
+  t: (k) => t(k),
+  obtenerCuenta: () => miCuenta
+});
+
+crearBuscador({
+  api: miApi,
+  t: (k) => t(k),
+  entrada: agarrar("cajaBuscarPerfil"),
+  resultados: agarrar("resultadosBuscar"),
+  enlace: (u) => "perfil.html?u=" + encodeURIComponent(u)
+});
+
 function iniciarEventosPerfil() {
   armarGridRedes();
   agarrar("tabPerfil")?.addEventListener("click", () => {
@@ -1851,6 +1871,10 @@ function iniciarEventos() {
     keySystem.alAbrir();
   });
   agarrar("tabPro")?.addEventListener("click", () => cambiarTab("pro"));
+  agarrar("tabIa")?.addEventListener("click", () => {
+    cambiarTab("ia");
+    panelIa.alAbrir();
+  });
 
   let ultimoLoadstring = "";
   agarrar("btnGenerar")?.addEventListener("click", () => {
@@ -2066,6 +2090,7 @@ onAuthStateChanged(auth, async (user) => {
     await jalarDeLaNube();
     await jalarPerfil();
     keySystem.alCambiarCuenta();
+    panelIa.alCambiarCuenta();
     await canjearProSiVuelve();
     if (new URLSearchParams(window.location.search).get("admin") === "1" && esAdmin()) {
       cambiarTab("perfil");
@@ -2086,5 +2111,6 @@ onAuthStateChanged(auth, async (user) => {
     pintarListaScripts();
     cambiarTab(tabActual);
     keySystem.alCambiarCuenta();
+    panelIa.alCambiarCuenta();
   }
 });

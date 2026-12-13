@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -25,6 +25,13 @@
   <main class="centro">
     <div class="tarjeta">
       <div class="cuerpo">
+        <section class="seccion caja-buscar">
+          <div class="campo-buscar-perfil">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cajaBuscarPerfil" class="campo" maxlength="20" autocomplete="off" placeholder="Buscar perfiles...">
+          </div>
+          <div id="resultadosBuscar" class="resultados-buscar" hidden></div>
+        </section>
         <section class="seccion">
           <div id="perfilPublico" class="tarjeta-perfil">
             <p id="estadoCargaPerfil" class="perfil-desc">Cargando perfil...</p>
@@ -45,6 +52,6 @@
     <p class="nota-pie">LoadstringGenerator es una herramienta independiente para alojar, formatear y ofuscar scripts Lua/Luau. No está afiliada, asociada ni respaldada por Roblox Corporation.</p>
   </footer>
 
-  <script type="module" src="perfil-pagina.js?v=5"></script>
+  <script type="module" src="perfil-pagina.js?v=6"></script>
 </body>
 </html>

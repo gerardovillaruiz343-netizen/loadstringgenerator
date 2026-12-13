@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -110,6 +110,15 @@
             <path d="M4 21a8 8 0 0 1 16 0"/>
           </svg>
           <span data-i18n="tabPerfil">Perfil</span>
+        </button>
+        <button id="tabIa" class="pestana" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="8" width="16" height="12" rx="3"/>
+            <path d="M12 8V4"/>
+            <circle cx="12" cy="3" r="1"/>
+            <path d="M9 13v1M15 13v1M9.5 17h5"/>
+          </svg>
+          <span data-i18n="tabIa">IA</span>
         </button>
         <button id="tabPro" class="pestana" type="button">
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
@@ -720,6 +729,15 @@
           </div>
         </section>
 
+        <section id="bloqueBuscar" class="seccion caja-buscar" hidden>
+          <label class="etiqueta" for="cajaBuscarPerfil" data-i18n="buscarTit">Buscar perfiles</label>
+          <div class="campo-buscar-perfil">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cajaBuscarPerfil" class="campo" maxlength="20" autocomplete="off" data-i18n-placeholder="buscarPh" placeholder="Escribe un usuario...">
+          </div>
+          <div id="resultadosBuscar" class="resultados-buscar" hidden></div>
+        </section>
+
         <section id="panelPerfil" class="seccion" hidden>
           <div class="encabezado-sec">
             <h2 class="titulo-sec" data-i18n="titPerfil">Tu perfil</h2>
@@ -835,6 +853,62 @@
               <button id="btnQuitarVerif" class="btn-gris btn-mini btn-peligro" type="button" data-i18n="quitarVerif">Quitar verificación</button>
             </div>
             <p id="avisoAdmin" class="aviso" hidden></p>
+          </div>
+        </section>
+
+        <section id="panelIa" class="seccion" hidden>
+          <div class="encabezado-sec">
+            <h2 class="titulo-sec" data-i18n="titIa">Conecta tu IA</h2>
+            <p class="sub-sec" data-i18n="subIa">Deja que Claude, ChatGPT, Gemini, DeepSeek u otra IA maneje tus scripts y tu Key System.</p>
+          </div>
+
+          <div class="caja-ia">
+            <span class="titulo-lista" data-i18n="iaPaso1">1. Crea un token</span>
+            <div class="grid-dos">
+              <div class="grupo-campo">
+                <label class="etiqueta" for="iaNombre" data-i18n="iaNombreToken">Nombre</label>
+                <input id="iaNombre" class="campo" maxlength="30" autocomplete="off" data-i18n-placeholder="iaPhNombre" placeholder="Ej: Claude de mi PC">
+              </div>
+              <div class="grupo-campo">
+                <label class="etiqueta" for="iaPermiso" data-i18n="iaPermiso">Permiso</label>
+                <select id="iaPermiso" class="campo">
+                  <option value="total" data-i18n="iaPermTotal">Total (leer y modificar)</option>
+                  <option value="lectura" data-i18n="iaPermLectura">Solo lectura</option>
+                </select>
+              </div>
+            </div>
+            <button id="iaBtnCrear" class="btn-azul" type="button"><span data-i18n="iaBtnCrear">Crear token</span></button>
+            <p id="iaAviso" class="aviso" hidden></p>
+
+            <div id="iaCajaNuevo" class="caja-loadstring" hidden>
+              <span class="etiqueta" data-i18n="iaTokenNuevo">Tu token (cópialo ahora, no se vuelve a mostrar)</span>
+              <code id="iaTokenTexto" class="loadstring-grande"></code>
+              <button class="btn-azul btn-mini" type="button" data-copiar-ia="iaTokenTexto" data-i18n="iaCopiar">Copiar</button>
+              <p class="nota-mini" data-i18n="iaAvisoToken">Este token entra a tu cuenta. No lo compartas. Si se filtra, bórralo.</p>
+            </div>
+
+            <span class="titulo-lista" data-i18n="iaMisTokens">Mis tokens</span>
+            <div id="iaListaTokens" class="lista-tokens"></div>
+          </div>
+
+          <div class="caja-ia">
+            <span class="titulo-lista" data-i18n="iaPaso2">2. Conecta tu IA</span>
+            <span class="etiqueta" data-i18n="iaUrlMcp">URL del servidor MCP</span>
+            <div class="fila-copia"><code id="iaUrlMcp"></code><button class="btn-gris btn-mini" type="button" data-copiar-ia="iaUrlMcp" data-i18n="iaCopiar">Copiar</button></div>
+            <p id="iaNotaUrl" class="nota-mini" data-i18n="iaSinTokenUrl">Crea un token para ver tu URL completa.</p>
+            <div id="iaTabsGuia" class="subtabs subtabs-guia"></div>
+            <div id="iaGuiaTexto" class="guia-ia"></div>
+            <div class="caja-codigo-ia">
+              <pre id="iaGuiaCodigo"></pre>
+              <button class="btn-gris btn-mini" type="button" data-copiar-ia="iaGuiaCodigo" data-i18n="iaCopiar">Copiar</button>
+            </div>
+            <p class="nota-mini" data-i18n="iaNota">Los menús de cada app pueden cambiar con el tiempo.</p>
+          </div>
+
+          <div class="caja-ia">
+            <span class="titulo-lista" data-i18n="iaPaso3">3. Pídele cosas</span>
+            <p class="nota-mini" data-i18n="iaEjemplos"></p>
+            <button class="btn-gris" type="button" data-copiar-ia="prompt"><span data-i18n="iaCopiarPrompt">Copiar prompt para cualquier IA</span></button>
           </div>
         </section>
 
@@ -956,6 +1030,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=17"></script>
+  <script type="module" src="script.js?v=18"></script>
 </body>
 </html>
