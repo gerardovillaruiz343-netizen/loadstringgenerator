@@ -1,5 +1,5 @@
 import { textosPerfil, escapar, htmlTarjetaPerfil, limpiarUsuario, validarUsuario } from "./perfiles.js?v=4";
-import { textosIa, crearBuscador } from "./ia.js?v=1";
+import { textosIa, crearBuscador } from "./ia.js?v=2";
 
 const miApi = "https://loadstring-api.gerardovillaruiz343.workers.dev";
 

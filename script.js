@@ -25,7 +25,7 @@ import {
   enviarCorreoVerificacion
 } from "./perfiles.js?v=4";
 import { textosKs, crearKeySystem } from "./keysystem.js?v=5";
-import { textosIa, crearPanelIa, crearBuscador } from "./ia.js?v=1";
+import { textosIa, crearPanelIa, crearBuscador } from "./ia.js?v=2";
 import { textosEditor, prepararAreaCodigo } from "./editor-codigo.js?v=1";
 import { crearVistaRoblox } from "./vista/vista-roblox.js?v=4";
 
@@ -148,7 +148,9 @@ const textos = {
     fScripts: "Scripts en la nube",
     gScripts: "Hasta 10",
     pScripts: "Ilimitados",
-    fPeso: "Tamaño máximo",
+    fPeso: "Tamaño máximo por script",
+    pPeso: "Sin límite",
+    fIa: "Conectar IA (crear/ofuscar/editar)",
     fEditar: "Editar sin cambiar link",
     no: "No",
     si: "Sí",
@@ -295,7 +297,9 @@ const textos = {
     fScripts: "Cloud scripts",
     gScripts: "Up to 10",
     pScripts: "Unlimited",
-    fPeso: "Max size",
+    fPeso: "Max size per script",
+    pPeso: "No limit",
+    fIa: "Connect AI (create/obfuscate/edit)",
     fEditar: "Edit without changing link",
     no: "No",
     si: "Yes",
@@ -885,7 +889,7 @@ function codificarCapaXor(codigo) {
     `local ${vBuf}={};` +
     `local function ${vXor}(a,b) local r,p=0,1 while a>0 or b>0 do local ra,rb=a%2,b%2 if ra~=rb then r=r+p end a=(a-ra)/2 b=(b-rb)/2 p=p*2 end return r end ` +
     `for ${vIdx}=1,#${vArr} do local ${vVal}=${vXor}(${vArr}[${vIdx}],(${vKey}+((${vIdx}-1)*7))%256) ${vBuf}[${vIdx}]=string.char(${vVal}) end ` +
-    `local _f=loadstring(table.concat(${vBuf})) if _f then _f() end`
+    `local _f=loadstring(table.concat(${vBuf})) if _f then _f() end\n`
   );
 }
 
@@ -894,7 +898,7 @@ function generarSenuelo() {
   let b = nombreVarAleatorio("_t");
   let n1 = Math.floor(Math.random() * 900) + 100;
   let n2 = Math.floor(Math.random() * 900) + 100;
-  return `local ${a}=function(${b}) return (${b} or ${n1})*${n2} end;`;
+  return `local ${a}=function(${b}) return (${b} or ${n1})*${n2} end;\n`;
 }
 
 function ofuscarCodigo(codigo, nivel, fechaLimite, placeId) {
