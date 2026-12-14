@@ -2584,3 +2584,253 @@ a.chip-red:hover {
     font-size: 12.5px;
   }
 }
+
+.area-rapida {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  contain: content;
+}
+
+.envoltura-codigo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.capa-soltar {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 2px dashed var(--azul);
+  background: rgba(51, 95, 255, 0.14);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.capa-soltar[hidden],
+.codigo-grande[hidden] {
+  display: none;
+}
+
+.codigo-grande {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--oscuro);
+  outline: none;
+}
+
+.codigo-grande:focus {
+  border-color: var(--azul);
+}
+
+.cg-cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cg-cab .icono {
+  width: 18px;
+  height: 18px;
+  color: var(--azul);
+}
+
+.cg-datos {
+  font-size: 12px;
+  color: var(--texto-sec);
+  margin-left: auto;
+}
+
+.cg-vista {
+  margin: 0;
+  max-height: 210px;
+  overflow: hidden;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #d7dae0;
+  white-space: pre;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+}
+
+.cg-botones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fila-subir {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -2px;
+}
+
+.grupo-subir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.etiqueta-fila .grupo-subir {
+  margin-left: auto;
+}
+
+.etiqueta-fila {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-subir-archivo .icono {
+  width: 14px;
+  height: 14px;
+}
+
+.chip-archivo {
+  max-width: 220px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-archivo[hidden] {
+  display: none;
+}
+
+.bloque-vista {
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: var(--oscuro);
+  overflow: hidden;
+}
+
+.bloque-vista > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.bloque-vista > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bloque-vista > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border: solid var(--texto-sec);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.bloque-vista[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.bloque-vista > summary .icono {
+  width: 20px;
+  height: 20px;
+  color: var(--azul);
+  flex-shrink: 0;
+}
+
+.bloque-vista-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bloque-vista-txt strong {
+  font-size: 14px;
+}
+
+.bloque-vista-txt small {
+  font-size: 12px;
+  color: var(--texto-sec);
+}
+
+.chip-nuevo {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #335fff, #8b5cf6);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.cont-vista {
+  padding: 0 14px 14px;
+}
+
+.bloque-vista-ks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--borde);
+}
+
+.bloque-vista-ks .cont-vista {
+  padding: 0;
+}
+
+.cab-vista {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cuerpo-codigo-ks {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 640px) {
+  .chip-archivo {
+    max-width: 140px;
+  }
+
+  .bloque-vista > summary {
+    padding: 12px;
+  }
+
+  .bloque-vista-txt small {
+    display: none;
+  }
+}

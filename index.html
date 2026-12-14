@@ -17,7 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="vista/vista-roblox.css?v=2">
 </head>
 <body>
   <div id="miCursor" class="mi-cursor" aria-hidden="true"></div>
@@ -355,7 +356,7 @@
 
           <div id="ksCodigo" class="seccion" hidden>
             <p id="ksCodigoSinProyecto" class="vacio" data-i18n="ksCodSinProyecto" hidden>Primero crea un proyecto en Configurar.</p>
-            <div id="ksCodigoCuerpo" class="grid-codigo">
+            <div id="ksCodigoCuerpo" class="cuerpo-codigo-ks">
               <div class="col-form">
                 <div class="grid-dos">
                   <div class="grupo-campo">
@@ -427,24 +428,12 @@
                 <p id="ksAvisoCodigo" class="aviso" hidden></p>
               </div>
 
-              <div class="col-preview">
-                <span class="etiqueta"><span data-i18n="ksVistaPrevia">Vista previa</span> <span id="ksPreviewNota" class="nota-mini"></span></span>
-                <div class="escena-preview">
-                  <div id="ksPreview" class="ventana-preview" data-lib="propia">
-                    <div class="pv-barra"><span class="pv-puntos"><i></i><i></i><i></i></span><span id="pvLibNombre" class="pv-lib">LoadstringGenerator UI</span></div>
-                    <div class="pv-cuerpo">
-                      <div id="pvLogo" class="pv-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></div>
-                      <strong id="pvTitulo" class="pv-titulo">MiHub</strong>
-                      <span id="pvSub" class="pv-sub">Sistema de llaves</span>
-                      <div id="pvCaja" class="pv-caja">Pega tu llave aquí...</div>
-                      <div class="pv-fila">
-                        <span id="pvVerificar" class="pv-btn pv-principal">Verificar llave</span>
-                        <span id="pvConseguir" class="pv-btn">Conseguir llave</span>
-                      </div>
-                      <div id="pvExtras" class="pv-fila"></div>
-                    </div>
-                  </div>
+              <div id="ksBloqueVista" class="bloque-vista-ks">
+                <div class="cab-vista">
+                  <span class="etiqueta" data-i18n="ksVistaReal">Vista previa en Roblox</span>
+                  <span class="nota-mini" data-i18n="ksVistaDemo">Prueba el flujo completo: escribe la key DEMO para entrar a tu script.</span>
                 </div>
+                <div id="vistaKs" class="cont-vista"></div>
               </div>
             </div>
 
@@ -586,6 +575,15 @@
             data-i18n-placeholder="phCodigo"
             placeholder="Pega tu código aquí..."
           ></textarea>
+
+          <details id="bloqueVistaGuardar" class="bloque-vista">
+            <summary>
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span class="bloque-vista-txt"><strong data-i18n="vistaTit">Vista previa en Roblox</strong><small data-i18n="vistaSub">Mira tu UI, botones, toggles y funciones como se verán en el juego</small></span>
+              <span class="chip-nuevo" data-i18n="chipNuevo">NUEVO</span>
+            </summary>
+            <div id="vistaGuardar" class="cont-vista"></div>
+          </details>
 
           <div class="grupo-campo">
             <span class="etiqueta" data-i18n="lblVisibilidad">Visibilidad del script</span>
@@ -1030,6 +1028,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=18"></script>
+  <script type="module" src="script.js?v=19"></script>
 </body>
 </html>

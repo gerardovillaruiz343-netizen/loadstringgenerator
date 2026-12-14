@@ -24,8 +24,10 @@ import {
   diasRestantes,
   enviarCorreoVerificacion
 } from "./perfiles.js?v=4";
-import { textosKs, crearKeySystem } from "./keysystem.js?v=4";
+import { textosKs, crearKeySystem } from "./keysystem.js?v=5";
 import { textosIa, crearPanelIa, crearBuscador } from "./ia.js?v=1";
+import { textosEditor, prepararAreaCodigo } from "./editor-codigo.js?v=1";
+import { crearVistaRoblox } from "./vista/vista-roblox.js?v=4";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDA_OLkqGAcLTrHHvV5-fYEodteZfrzefY",
@@ -353,8 +355,12 @@ const textos = {
   }
 };
 
+const textosVista = {
+  es: { vistaTit: "Vista previa en Roblox", vistaSub: "Mira tu UI, botones, toggles y funciones como se verán en el juego", chipNuevo: "NUEVO" },
+  en: { vistaTit: "Roblox preview", vistaSub: "See your UI, buttons, toggles and functions as they'll look in game", chipNuevo: "NEW" }
+};
 ["es", "en"].forEach((l) => {
-  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textosIa[l], textos[l]);
+  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textosIa[l], textosEditor[l], textosVista[l], textos[l]);
 });
 
 function agarrar(id) {
@@ -404,6 +410,8 @@ function aplicarIdioma() {
   pintarPerfil();
   keySystem.alCambiarIdioma();
   panelIa.alCambiarIdioma();
+  for (let ed of editores) ed.textos();
+  if (vistaGuardar) vistaGuardar.cambiarIdioma();
 }
 
 function avisar(idElemento, mensaje, ok = false) {
@@ -1771,6 +1779,58 @@ async function entrarConGoogle() {
   await signInWithPopup(auth, googleProvider);
 }
 
+const editores = [];
+let vistaGuardar = null;
+let relojVistaGuardar = null;
+
+function correrVistaGuardar(forzar) {
+  let bloque = agarrar("bloqueVistaGuardar");
+  if (!bloque || !bloque.open) return;
+  if (!vistaGuardar) {
+    vistaGuardar = crearVistaRoblox(agarrar("vistaGuardar"), {
+      idioma: () => idioma,
+      alEjecutar: () => correrVistaGuardar(true)
+    });
+  }
+  let codigo = agarrar("cajaCodigo").value;
+  if (!forzar && codigo === vistaGuardar.codigo) return;
+  if (!forzar && codigo.length > 400000) return;
+  vistaGuardar.ejecutar(codigo);
+}
+
+function iniciarEditores() {
+  const filaDe = (id) => agarrar(id) && agarrar(id).closest(".etiqueta-fila");
+  let edGuardar = prepararAreaCodigo(agarrar("cajaCodigo"), {
+    t,
+    fila: filaDe("btnMinificarGuardar"),
+    aviso: (m, ok) => avisar("avisoGuardar", m, ok),
+    alArchivo: (nombre) => {
+      let caja = agarrar("cajaNombre");
+      if (caja && !caja.value.trim()) caja.value = nombre.replace(/\.(lua|luau|txt)$/i, "").slice(0, 60);
+    }
+  });
+  let edOfuscar = prepararAreaCodigo(agarrar("cajaOriginal"), {
+    t,
+    fila: filaDe("btnMinificarOfuscar"),
+    aviso: (m, ok) => avisar("avisoOfuscar", m, ok)
+  });
+  let edKs = prepararAreaCodigo(agarrar("ksScriptCodigo"), {
+    t,
+    aviso: (m, ok) => avisar("ksAvisoCodigo", m, ok)
+  });
+  for (let ed of [edGuardar, edOfuscar, edKs]) if (ed) editores.push(ed);
+  agarrar("bloqueVistaGuardar")?.addEventListener("toggle", () => {
+    if (agarrar("bloqueVistaGuardar").open) {
+      correrVistaGuardar(true);
+      if (vistaGuardar) vistaGuardar.ajustar();
+    } else if (vistaGuardar) vistaGuardar.detener();
+  });
+  agarrar("cajaCodigo")?.addEventListener("input", () => {
+    clearTimeout(relojVistaGuardar);
+    relojVistaGuardar = setTimeout(() => correrVistaGuardar(false), 900);
+  });
+}
+
 const keySystem = crearKeySystem({
   api: miApi,
   t: (k) => t(k),
@@ -2072,6 +2132,7 @@ prepararPantallaCarga();
 iniciarEventos();
 iniciarEventosPerfil();
 keySystem.iniciar();
+iniciarEditores();
 aplicarIdioma();
 cambiarTab("generar");
 

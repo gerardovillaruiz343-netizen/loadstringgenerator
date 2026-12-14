@@ -1,20 +1,6 @@
 import { escapar } from "./perfiles.js?v=4";
 import { construirKeySystem, librerias } from "./plantillas-ks.js?v=2";
-
-const temasPreview = {
-  fluent: { fondo: "#202020", acento: "#60CDFF", texto: "#FFFFFF", nota: "Fluent" },
-  windui: { fondo: "#18181B", acento: "#3B82F6", texto: "#FAFAFA", nota: "WindUI" },
-  linoria: { fondo: "#1C1C1C", acento: "#0055FF", texto: "#FFFFFF", nota: "LinoriaLib" },
-  rayfield: { fondo: "#191919", acento: "#3A3A3A", texto: "#F0F0F0", nota: "Rayfield" },
-  obsidian: { fondo: "#141414", acento: "#7D55FF", texto: "#FFFFFF", nota: "Obsidian" },
-  orion: { fondo: "#191919", acento: "#FFFFFF", texto: "#F0F0F0", nota: "Orion" },
-  kavo: { fondo: "#1C1C1C", acento: "#2C6CFF", texto: "#FFFFFF", nota: "Kavo DarkTheme" }
-};
-
-const textosUiPreview = {
-  es: { sub: "Sistema de llaves", ph: "Pega tu llave aquí...", ver: "Verificar llave", con: "Conseguir llave" },
-  en: { sub: "Key System", ph: "Paste your key here...", ver: "Verify key", con: "Get key" }
-};
+import { crearVistaRoblox } from "./vista/vista-roblox.js?v=4";
 
 export const textosKs = {
   es: {
@@ -144,6 +130,9 @@ export const textosKs = {
     ksFaltaScript: "Escribe tu script primero.",
     ksFaltaGuardar: "Guarda el script protegido antes de generar.",
     ksVistaPrevia: "Vista previa",
+    ksVistaReal: "Vista previa en Roblox",
+    ksVistaDemo: "Prueba el flujo completo: escribe la key DEMO para entrar a tu script.",
+    ksVistaSinScript: "Aquí se ejecutaría tu script (agrégalo arriba para verlo).",
     ksPreviewAprox: "(aproximada)",
     ksResultado: "Tu Key System",
     ksGuardarNube: "Guardar en la nube",
@@ -279,6 +268,9 @@ export const textosKs = {
     ksFaltaScript: "Write your script first.",
     ksFaltaGuardar: "Save the protected script before generating.",
     ksVistaPrevia: "Preview",
+    ksVistaReal: "Roblox preview",
+    ksVistaDemo: "Try the full flow: type the key DEMO to enter your script.",
+    ksVistaSinScript: "Your script would run here (add it above to see it).",
     ksPreviewAprox: "(approximate)",
     ksResultado: "Your Key System",
     ksGuardarNube: "Save to cloud",
@@ -706,29 +698,55 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion, ofuscar }
 
   function pintarPreview() {
     let ui = leerUi();
-    let prev = $("ksPreview");
     let propia = ui.libreria === "propia";
-    let tema = propia ? { fondo: ui.fondo, acento: ui.acento, texto: ui.texto } : temasPreview[ui.libreria];
-    let tx = textosUiPreview[ui.idioma] || textosUiPreview.es;
-    prev.dataset.lib = ui.libreria;
-    prev.style.setProperty("--pv-fondo", tema.fondo);
-    prev.style.setProperty("--pv-acento", tema.acento);
-    prev.style.setProperty("--pv-texto", tema.texto);
-    $("pvLibNombre").textContent = (librerias[ui.libreria] || librerias.propia).nombre;
-    $("pvTitulo").textContent = actual ? actual.nombre : "MiHub";
-    $("pvSub").textContent = tx.sub;
-    $("pvCaja").textContent = tx.ph;
-    $("pvVerificar").textContent = tx.ver;
-    $("pvConseguir").textContent = tx.con;
-    $("pvLogo").hidden = propia && !ui.logo ? true : false;
-    $("pvLogo").classList.toggle("con-id", Boolean(propia && ui.logo));
-    $("pvExtras").innerHTML = actual ? `${actual.discord ? '<span class="pv-btn pv-discord">Discord</span>' : ""}${actual.web ? '<span class="pv-btn">Web</span>' : ""}` : "";
-    $("pvExtras").hidden = !(actual && (actual.discord || actual.web));
     $("ksPersonalizar").hidden = !propia;
     $("ksNotaLibreria").hidden = propia;
-    $("ksPreviewNota").textContent = propia ? "" : t("ksPreviewAprox");
     $("ksFilaScriptServidor").hidden = ui.modo !== "servidor";
     estadoScript();
+    programarVista();
+  }
+
+  let vista = null;
+  let firmaVista = "";
+  let relojVista = null;
+
+  function codigoVista() {
+    let ui = leerUi();
+    return construirKeySystem({
+      ...ui,
+      recordar: false,
+      modo: "servidor",
+      proyecto: actual.id,
+      api,
+      secreto: "",
+      firmas: false,
+      titulo: actual.nombre,
+      linkLlave: api + "/k/" + actual.id,
+      discord: actual.discord,
+      web: actual.web,
+      scriptLocal: ""
+    });
+  }
+
+  function correrVista(forzar) {
+    if (!actual || !$("vistaKs") || $("ksCodigo").hidden) return;
+    if (!vista) {
+      vista = crearVistaRoblox($("vistaKs"), {
+        idioma: () => (document.documentElement.lang === "en" ? "en" : "es"),
+        alEjecutar: () => correrVista(true)
+      });
+    }
+    let codigo = codigoVista();
+    let script = $("ksScriptCodigo").value.trim() || 'print("' + t("ksVistaSinScript").replace(/"/g, "'") + '")';
+    let firma = codigo + "\u0000" + script;
+    if (!forzar && firma === firmaVista) return;
+    firmaVista = firma;
+    vista.ejecutar(codigo, { interceptar: { prefijo: api + "/ks/v", llave: "DEMO", script } });
+  }
+
+  function programarVista() {
+    clearTimeout(relojVista);
+    relojVista = setTimeout(() => correrVista(false), 700);
   }
 
   async function prepararCodigo() {
@@ -823,10 +841,17 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion, ofuscar }
 
   function iniciar() {
     $("ksCodigo")?.addEventListener("input", (e) => {
-      if (e.target.id === "ksScriptCodigo") estadoScript();
-      else pintarPreview();
+      if (e.target.closest && e.target.closest("#vistaKs")) return;
+      if (e.target.id === "ksScriptCodigo") {
+        estadoScript();
+        clearTimeout(relojVista);
+        relojVista = setTimeout(() => correrVista(false), 1500);
+      } else pintarPreview();
     });
-    $("ksCodigo")?.addEventListener("change", pintarPreview);
+    $("ksCodigo")?.addEventListener("change", (e) => {
+      if (e.target.closest && e.target.closest("#vistaKs")) return;
+      pintarPreview();
+    });
     $("ksBtnGuardarScript")?.addEventListener("click", guardarScript);
     $("ksBtnGenerar")?.addEventListener("click", generar);
     $("ksBtnCopiarCodigo")?.addEventListener("click", (e) => copiar(ultimoCodigo, e.currentTarget));
@@ -918,6 +943,7 @@ export function crearKeySystem({ api, t, obtenerCuenta, iniciarSesion, ofuscar }
       if (sub === "llaves" && llaves.length) pintarLlaves();
       if (sub === "stats" && stats) pintarStats();
       if (sub === "codigo" && actual) pintarPreview();
+      if (vista) vista.cambiarIdioma();
     }
   };
 }
