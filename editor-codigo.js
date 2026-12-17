@@ -1,5 +1,5 @@
 const UMBRAL = 60000;
-const MAX_ARCHIVO = 5 * 1024 * 1024;
+const MAX_ARCHIVO = 25 * 1000 * 1000;
 
 export const textosEditor = {
   es: {
