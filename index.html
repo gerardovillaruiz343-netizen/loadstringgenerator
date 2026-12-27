@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
   <link rel="stylesheet" href="vista/vista-roblox.css?v=2">
 </head>
 <body>
@@ -585,6 +585,15 @@
             <div id="vistaGuardar" class="cont-vista"></div>
           </details>
 
+          <details id="bloqueDiseno" class="bloque-vista">
+            <summary>
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5 1-2 2-2h2a3 3 0 0 0 3-3c0-6-4-11-9-11z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg>
+              <span class="bloque-vista-txt"><strong data-i18n="dsTit">Personalizar página</strong><small data-i18n="dsSub">Fuente del título, logo y colores de la página pública de tu script</small></span>
+              <span class="chip-nuevo" data-i18n="chipNuevo">NUEVO</span>
+            </summary>
+            <div id="cajaDiseno" class="cont-vista"></div>
+          </details>
+
           <div class="grupo-campo">
             <span class="etiqueta" data-i18n="lblVisibilidad">Visibilidad del script</span>
             <div class="selector-vis" role="radiogroup">
@@ -654,12 +663,18 @@
           <select id="selectNivel" class="campo">
             <option value="1" data-i18n="optN1">Nivel 1 - Rápido (Gratis)</option>
             <option value="2" data-i18n="optN2">Nivel 2 - Doble capa + señuelos (Pro)</option>
-            <option value="3" data-i18n="optN3">Nivel 3 - Multinivel + expiración por fecha (Pro)</option>
+            <option value="3" data-i18n="optN3">Nivel 3 - Máximo + fecha opcional (Pro)</option>
           </select>
 
           <div id="grupoFecha" class="grupo-campo" hidden>
-            <label class="etiqueta" for="cajaFecha" data-i18n="lblFecha">Fecha límite del script</label>
-            <input type="date" id="cajaFecha" class="campo">
+            <label class="caja-check">
+              <input type="checkbox" id="checkFecha">
+              <span class="texto-check" data-i18n="ofUsarFecha">Ponerle fecha de expiración (opcional)</span>
+            </label>
+            <div id="subFecha" class="grupo-campo" hidden>
+              <label class="etiqueta" for="cajaFecha" data-i18n="lblFecha">Fecha límite del script</label>
+              <input type="date" id="cajaFecha" class="campo">
+            </div>
           </div>
 
           <div class="grupo-campo">
@@ -1033,6 +1048,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=20"></script>
+  <script type="module" src="script.js?v=21"></script>
 </body>
 </html>

@@ -2834,3 +2834,125 @@ a.chip-red:hover {
     display: none;
   }
 }
+
+.ds-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ds-controles,
+.ds-vista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ds-controles .btn-mini {
+  align-self: flex-start;
+}
+
+.ds-vista {
+  position: sticky;
+  top: 76px;
+}
+
+.ds-chips,
+.ds-iconos,
+.ds-colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ds-chip i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.ds-chip:hover,
+.ds-icono:hover {
+  border-color: var(--azul);
+}
+
+.ds-chip.activo,
+.ds-icono.activo {
+  border-color: var(--azul);
+  background: rgba(51, 95, 255, 0.22);
+}
+
+.ds-icono {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ds-icono svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ds-colores label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--texto-sec);
+  cursor: pointer;
+}
+
+.ds-colores input {
+  width: 54px;
+  height: 38px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .ds-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-vista {
+    position: static;
+    order: -1;
+  }
+}

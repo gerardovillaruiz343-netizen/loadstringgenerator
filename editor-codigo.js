@@ -11,7 +11,7 @@ export const textosEditor = {
     edDescargar: "Descargar",
     edQuitar: "Quitar",
     edNotaGrande: "Para que la página no se trabe, el código grande no se muestra completo. Se guarda, se ofusca y se previsualiza completo.",
-    edMuyGrande: "El archivo es muy grande (máximo 5 MB).",
+    edMuyGrande: "El archivo es muy grande (máximo 25 MB).",
     edTipo: "Solo se aceptan archivos .lua, .luau o .txt.",
     edCargado: "Cargado:",
     edPegaAqui: "Haz clic aquí y pega (Ctrl+V) para reemplazar"
@@ -25,7 +25,7 @@ export const textosEditor = {
     edDescargar: "Download",
     edQuitar: "Remove",
     edNotaGrande: "To keep the page from freezing, large code isn't fully shown. It's still saved, obfuscated and previewed in full.",
-    edMuyGrande: "The file is too big (max 5 MB).",
+    edMuyGrande: "The file is too big (max 25 MB).",
     edTipo: "Only .lua, .luau or .txt files are accepted.",
     edCargado: "Loaded:",
     edPegaAqui: "Click here and paste (Ctrl+V) to replace"

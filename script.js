@@ -26,7 +26,9 @@ import {
 } from "./perfiles.js?v=4";
 import { textosKs, crearKeySystem } from "./keysystem.js?v=5";
 import { textosIa, crearPanelIa, crearBuscador } from "./ia.js?v=2";
-import { textosEditor, prepararAreaCodigo } from "./editor-codigo.js?v=1";
+import { textosEditor, prepararAreaCodigo } from "./editor-codigo.js?v=2";
+import { ofMinificar, ofOfuscar } from "./ofuscador.js?v=1";
+import { textosDiseno, crearPanelDiseno } from "./panel-diseno.js?v=1";
 import { crearVistaRoblox } from "./vista/vista-roblox.js?v=4";
 
 const firebaseConfig = {
@@ -129,7 +131,7 @@ const textos = {
     lblNivel: "Nivel de ofuscación",
     optN1: "Nivel 1 - Rápido (Gratis)",
     optN2: "Nivel 2 - Doble capa + señuelos (Pro)",
-    optN3: "Nivel 3 - Multinivel + expiración por fecha (Pro)",
+    optN3: "Nivel 3 - Máximo + fecha opcional (Pro)",
     lblFecha: "Fecha límite del script",
     lblPlaceId: "Bloquear a un juego específico (PlaceId opcional)",
     phPlaceId: "Ej: 2753915549 (dejar vacío para cualquier juego)",
@@ -184,7 +186,7 @@ const textos = {
     soloProAntiNav: "La protección anti-navegador es solo para Plan Pro.",
     soloProNivel: "Los niveles 2 y 3 son exclusivos del Plan Pro.",
     soloProPlaceId: "El bloqueo por PlaceId es exclusivo del Plan Pro.",
-    fechaRequerida: "Elige una fecha límite válida para el Nivel 3.",
+    fechaRequerida: "Elige una fecha de hoy en adelante, o quita la expiración.",
     placeIdInvalido: "El PlaceId debe contener solo números.",
     minificadoOk: "Código minificado correctamente.",
     ofuListo: "Código ofuscado correctamente.",
@@ -278,7 +280,7 @@ const textos = {
     lblNivel: "Obfuscation level",
     optN1: "Level 1 - Fast (Free)",
     optN2: "Level 2 - Double layer + decoys (Pro)",
-    optN3: "Level 3 - Multi-layer + expiration date (Pro)",
+    optN3: "Level 3 - Maximum + optional date (Pro)",
     lblFecha: "Script expiration date",
     lblPlaceId: "Lock to a specific game (optional PlaceId)",
     phPlaceId: "Ex: 2753915549 (leave empty for any game)",
@@ -333,7 +335,7 @@ const textos = {
     soloProAntiNav: "Anti-browser protection is exclusive to Pro Plan.",
     soloProNivel: "Levels 2 and 3 are exclusive to Pro Plan.",
     soloProPlaceId: "PlaceId lock is exclusive to Pro Plan.",
-    fechaRequerida: "Pick a valid expiration date for Level 3.",
+    fechaRequerida: "Pick today or a later date, or turn expiration off.",
     placeIdInvalido: "PlaceId must contain numbers only.",
     minificadoOk: "Code minified successfully.",
     ofuListo: "Code obfuscated successfully.",
@@ -364,7 +366,7 @@ const textosVista = {
   en: { vistaTit: "Roblox preview", vistaSub: "See your UI, buttons, toggles and functions as they'll look in game", chipNuevo: "NEW" }
 };
 ["es", "en"].forEach((l) => {
-  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textosIa[l], textosEditor[l], textosVista[l], textos[l]);
+  textos[l] = Object.assign({}, textosPerfil[l], textosKs[l], textosIa[l], textosEditor[l], textosVista[l], textosDiseno[l], textos[l]);
 });
 
 function agarrar(id) {
@@ -415,6 +417,7 @@ function aplicarIdioma() {
   keySystem.alCambiarIdioma();
   panelIa.alCambiarIdioma();
   for (let ed of editores) ed.textos();
+  if (panelDiseno) panelDiseno.pintar();
   if (vistaGuardar) vistaGuardar.cambiarIdioma();
 }
 
@@ -789,146 +792,6 @@ function cambiarTab(nombre) {
     agarrar("panelPerfil").hidden = nombre !== "perfil";
     agarrar("panelIa").hidden = nombre !== "ia";
   }
-}
-
-function minificarLua(codigo) {
-  let src = String(codigo || "").replace(/\r\n/g, "\n");
-  let out = "";
-  let i = 0;
-  let n = src.length;
-
-  while (i < n) {
-    let ch = src[i];
-
-    if (ch === '"' || ch === "'") {
-      let quote = ch;
-      out += ch;
-      i++;
-      while (i < n) {
-        let c = src[i];
-        out += c;
-        if (c === "\\" && i + 1 < n) {
-          out += src[i + 1];
-          i += 2;
-          continue;
-        }
-        i++;
-        if (c === quote) break;
-      }
-      continue;
-    }
-
-    if (ch === "[" && (src[i + 1] === "[" || src[i + 1] === "=")) {
-      let m = src.slice(i).match(/^\[(=*)\[/);
-      if (m) {
-        let cierre = "]" + m[1] + "]";
-        let fin = src.indexOf(cierre, i + m[0].length);
-        if (fin !== -1) {
-          out += src.slice(i, fin + cierre.length);
-          i = fin + cierre.length;
-          continue;
-        }
-      }
-    }
-
-    if (ch === "-" && src[i + 1] === "-") {
-      let m = src.slice(i + 2).match(/^\[(=*)\[/);
-      if (m) {
-        let cierre = "]" + m[1] + "]";
-        let fin = src.indexOf(cierre, i + 2 + m[0].length);
-        if (fin !== -1) {
-          i = fin + cierre.length;
-        } else {
-          i = n;
-        }
-        continue;
-      } else {
-        while (i < n && src[i] !== "\n") i++;
-        continue;
-      }
-    }
-
-    out += ch;
-    i++;
-  }
-
-  return out
-    .split("\n")
-    .map((linea) => linea.trim())
-    .filter((linea) => linea.length > 0)
-    .join("\n");
-}
-
-function nombreVarAleatorio(prefijo = "_0x") {
-  let chars = "abcdef0123456789";
-  let res = prefijo;
-  for (let i = 0; i < 6; i++) {
-    res += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return res;
-}
-
-function codificarCapaXor(codigo) {
-  let bytes = new TextEncoder().encode(codigo);
-  let clave = Math.floor(Math.random() * 200) + 23;
-  let arr = [];
-  for (let i = 0; i < bytes.length; i++) {
-    let k = (clave + (i * 7)) % 256;
-    arr.push((bytes[i] ^ k) & 255);
-  }
-  let vArr = nombreVarAleatorio("_d");
-  let vKey = nombreVarAleatorio("_k");
-  let vBuf = nombreVarAleatorio("_b");
-  let vIdx = nombreVarAleatorio("_i");
-  let vVal = nombreVarAleatorio("_v");
-  let vXor = nombreVarAleatorio("_x");
-
-  return (
-    `local ${vArr}={${arr.join(",")}};` +
-    `local ${vKey}=${clave};` +
-    `local ${vBuf}={};` +
-    `local function ${vXor}(a,b) local r,p=0,1 while a>0 or b>0 do local ra,rb=a%2,b%2 if ra~=rb then r=r+p end a=(a-ra)/2 b=(b-rb)/2 p=p*2 end return r end ` +
-    `for ${vIdx}=1,#${vArr} do local ${vVal}=${vXor}(${vArr}[${vIdx}],(${vKey}+((${vIdx}-1)*7))%256) ${vBuf}[${vIdx}]=string.char(${vVal}) end ` +
-    `local _f=loadstring(table.concat(${vBuf})) if _f then _f() end\n`
-  );
-}
-
-function generarSenuelo() {
-  let a = nombreVarAleatorio("_s");
-  let b = nombreVarAleatorio("_t");
-  let n1 = Math.floor(Math.random() * 900) + 100;
-  let n2 = Math.floor(Math.random() * 900) + 100;
-  return `local ${a}=function(${b}) return (${b} or ${n1})*${n2} end;\n`;
-}
-
-function ofuscarCodigo(codigo, nivel, fechaLimite, placeId) {
-  let cuerpo = codigo;
-
-  if (placeId) {
-    cuerpo = `if game.PlaceId ~= ${placeId} then return error("Unauthorized PlaceId") end\n` + cuerpo;
-  }
-
-  if (nivel === "3" && fechaLimite) {
-    let ts = Math.floor(new Date(fechaLimite + "T23:59:59Z").getTime() / 1000);
-    if (!Number.isNaN(ts)) {
-      cuerpo = `if os.time() > ${ts} then return error("Script expired") end\n` + cuerpo;
-    }
-  }
-
-  let capa1 = codificarCapaXor(cuerpo);
-  if (nivel === "1") {
-    return capa1;
-  }
-
-  if (nivel === "2") {
-    let conSenuelos = generarSenuelo() + capa1 + generarSenuelo();
-    let capa2 = codificarCapaXor(conSenuelos);
-    return generarSenuelo() + capa2;
-  }
-
-  let capa2 = codificarCapaXor(generarSenuelo() + capa1);
-  let capa3 = codificarCapaXor(generarSenuelo() + capa2 + generarSenuelo());
-  return generarSenuelo() + capa3;
 }
 
 function construirPlantillaKey(estilo, titulo, linkKey, llaveValida, scriptUsuario) {
@@ -1317,6 +1180,7 @@ function cancelarEdicion() {
   agarrar("cajaCodigo").value = "";
   agarrar("checkAntiNav").checked = false;
   agarrar("visPublico").checked = true;
+  if (panelDiseno) panelDiseno.poner(null);
   actualizarPreviewPortada("");
 }
 
@@ -1367,6 +1231,12 @@ async function subirOEditarScript() {
     return;
   }
 
+  if (panelDiseno && panelDiseno.invalido) {
+    agarrar("bloqueDiseno").open = true;
+    avisar("avisoGuardar", t("dsImagenMal"), false);
+    return;
+  }
+
   avisar("avisoGuardar", editandoId ? t("guardandoCambios") : t("subiendo"), true);
 
   try {
@@ -1386,7 +1256,8 @@ async function subirOEditarScript() {
         alias: editandoId ? "" : alias,
         antiNav,
         portada,
-        privado
+        privado,
+        diseno: panelDiseno ? panelDiseno.leer() : null
       })
     });
     let datos = await resp.json().catch(() => ({}));
@@ -1446,6 +1317,7 @@ async function manejarAccionScript(e) {
       agarrar("cajaCodigo").value = datos.code || "";
       agarrar("checkAntiNav").checked = Boolean(datos.antiNav);
       agarrar(datos.privado ? "visPrivado" : "visPublico").checked = true;
+      if (panelDiseno) panelDiseno.poner(datos.diseno);
       actualizarPreviewPortada(datos.portada || "");
       avisar("avisoGuardar", "");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1784,6 +1656,7 @@ async function entrarConGoogle() {
 }
 
 const editores = [];
+let panelDiseno = null;
 let vistaGuardar = null;
 let relojVistaGuardar = null;
 
@@ -1803,6 +1676,14 @@ function correrVistaGuardar(forzar) {
 }
 
 function iniciarEditores() {
+  panelDiseno = crearPanelDiseno({
+    caja: agarrar("cajaDiseno"),
+    t,
+    titulo: () => agarrar("cajaNombre").value,
+    portada: () => normalizarPortadaImgur(agarrar("cajaPortada").value) || ""
+  });
+  agarrar("cajaNombre")?.addEventListener("input", () => panelDiseno.vista());
+  agarrar("cajaPortada")?.addEventListener("input", () => panelDiseno.vista());
   const filaDe = (id) => agarrar(id) && agarrar(id).closest(".etiqueta-fila");
   let edGuardar = prepararAreaCodigo(agarrar("cajaCodigo"), {
     t,
@@ -1840,7 +1721,7 @@ const keySystem = crearKeySystem({
   t: (k) => t(k),
   obtenerCuenta: () => miCuenta,
   iniciarSesion: () => entrarConGoogle().catch(() => {}),
-  ofuscar: (codigo) => ofuscarCodigo(minificarLua(codigo), "1")
+  ofuscar: (codigo) => ofOfuscar(ofMinificar(codigo), "1")
 });
 
 const panelIa = crearPanelIa({
@@ -1992,7 +1873,7 @@ function iniciarEventos() {
       avisar("avisoGuardar", t("pegaCodigo"), false);
       return;
     }
-    area.value = minificarLua(area.value);
+    area.value = ofMinificar(area.value);
     avisar("avisoGuardar", t("minificadoOk"), true);
   });
 
@@ -2005,6 +1886,10 @@ function iniciarEventos() {
   agarrar("selectNivel")?.addEventListener("change", (e) => {
     agarrar("grupoFecha").hidden = e.target.value !== "3";
   });
+  agarrar("checkFecha")?.addEventListener("change", (e) => {
+    agarrar("subFecha").hidden = !e.target.checked;
+    if (!e.target.checked) agarrar("cajaFecha").value = "";
+  });
 
   agarrar("btnMinificarOfuscar")?.addEventListener("click", () => {
     let area = agarrar("cajaOriginal");
@@ -2012,14 +1897,15 @@ function iniciarEventos() {
       avisar("avisoOfuscar", t("pegaCodigo"), false);
       return;
     }
-    area.value = minificarLua(area.value);
+    area.value = ofMinificar(area.value);
     avisar("avisoOfuscar", t("minificadoOk"), true);
   });
 
   agarrar("btnOfuscar")?.addEventListener("click", () => {
     let codigo = agarrar("cajaOriginal").value.trim();
     let nivel = agarrar("selectNivel").value;
-    let fecha = agarrar("cajaFecha").value;
+    let conFecha = nivel === "3" && agarrar("checkFecha").checked;
+    let fecha = conFecha ? agarrar("cajaFecha").value : "";
     let placeId = agarrar("cajaPlaceId").value.trim();
 
     if (!codigo) {
@@ -2030,7 +1916,7 @@ function iniciarEventos() {
       avisar("avisoOfuscar", t("soloProNivel"), false);
       return;
     }
-    if (nivel === "3" && !fecha) {
+    if (conFecha && (!fecha || new Date(fecha + "T23:59:59Z").getTime() < Date.now())) {
       avisar("avisoOfuscar", t("fechaRequerida"), false);
       return;
     }
@@ -2045,12 +1931,13 @@ function iniciarEventos() {
       }
     }
 
-    ultimoOfuscado = ofuscarCodigo(codigo, nivel, fecha, placeId);
-    agarrar("textoOfuscado").textContent = ultimoOfuscado;
+    ultimoOfuscado = ofOfuscar(codigo, nivel, fecha, placeId);
+    agarrar("textoOfuscado").textContent = ultimoOfuscado.length > 4000 ? ultimoOfuscado.slice(0, 4000) + "\n..." : ultimoOfuscado;
     agarrar("btnCopiarOfuscado").hidden = false;
     agarrar("btnBajarOfuscado").hidden = false;
     agarrar("btnEnviarGuardar").hidden = false;
-    avisar("avisoOfuscar", t("ofuListo"), true);
+    let kb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + " MB" : (n / 1000).toFixed(1) + " KB");
+    avisar("avisoOfuscar", t("ofuListo") + " " + kb(new Blob([codigo]).size) + " → " + kb(ultimoOfuscado.length), true);
   });
 
   agarrar("btnCopiarOfuscado")?.addEventListener("click", (e) => {
